@@ -1,0 +1,3434 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101629">
+<title>افسانه یلدا | داستان شب یلدا</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+
+:root{
+ --ink:#f7f3ff;
+ --muted:#aab5cd;
+ --gold:#ffdc9b;
+ --gold-2:#ffe7b0;
+ --accent:#ffb86b;
+ --accent-2:#f3a9ba;
+ --glass:rgba(17,25,47,.72);
+ --line:rgba(255,255,255,.12);
+ --line-strong:rgba(255,255,255,.22);
+ --shadow:0 12px 32px rgba(0,0,0,.35);
+ --safe-top:env(safe-area-inset-top,0px);
+ --safe-bottom:env(safe-area-inset-bottom,0px);
+ --safe-left:env(safe-area-inset-left,0px);
+ --safe-right:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#101629;color:var(--ink);
+ font-family:Vazirmatn,sans-serif;
+ user-select:none;touch-action:none;
+ -webkit-tap-highlight-color:transparent;
+}
+canvas{width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:14px}
+
+.glass{
+ background:var(--glass);
+ border:1px solid var(--line);
+ backdrop-filter:blur(18px) saturate(140%);
+ -webkit-backdrop-filter:blur(18px) saturate(140%);
+ box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.hidden{display:none!important}
+
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s ease}
+#hud.active{opacity:1}
+.top{
+ position:absolute;
+ top:calc(13px + var(--safe-top));
+ left:calc(14px + var(--safe-left));
+ right:calc(14px + var(--safe-right));
+ display:flex;align-items:flex-start;
+ justify-content:space-between;gap:8px;
+}
+.brand,.stats,.hudBtns{display:flex;align-items:center;gap:8px}
+.brand{padding:8px 12px;border-radius:16px}
+.logo{
+ width:36px;height:36px;border-radius:12px;
+ display:grid;place-items:center;
+ background:linear-gradient(140deg,#ffe4aa,#e99c8b);
+ color:#32233a;font-size:21px;
+ box-shadow:0 6px 16px rgba(233,156,139,.35);
+}
+.brand b{font-size:13px;letter-spacing:.2px}
+.brand small{display:block;color:var(--muted);font-size:10px}
+.stat{min-width:76px;text-align:center;padding:7px 10px;border-radius:14px;position:relative}
+.stat strong{font-size:14px;display:block;transition:color .2s}
+.stat small{font-size:9px;color:var(--muted)}
+.bump{animation:bump .28s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.2)}100%{transform:scale(1)}}
+.hudbtn{
+ pointer-events:auto;border:1px solid var(--line);
+ border-radius:13px;background:var(--glass);
+ width:42px;height:42px;font-size:17px;
+ transition:transform .15s ease, background .15s ease;
+ backdrop-filter:blur(14px);
+}
+.hudbtn:hover{background:rgba(40,55,90,.85);transform:translateY(-1px)}
+.hudbtn:active{transform:scale(.94)}
+
+#itemsBar{
+ position:fixed;
+ top:calc(64px + var(--safe-top));
+ left:50%;transform:translateX(-50%);
+ display:flex;gap:6px;pointer-events:none;
+ z-index:3;
+ transition:opacity .3s ease;
+}
+.item-chip{
+ width:40px;height:40px;
+ display:grid;place-items:center;
+ font-size:22px;
+ border-radius:12px;
+ background:rgba(17,25,47,.85);
+ border:1px solid var(--line-strong);
+ backdrop-filter:blur(12px);
+ box-shadow:0 6px 16px rgba(0,0,0,.3);
+ animation:itemPop .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes itemPop{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1) rotate(0)}}
+
+.bottom{
+ position:absolute;
+ bottom:calc(14px + var(--safe-bottom));
+ left:calc(14px + var(--safe-left));
+ right:calc(14px + var(--safe-right));
+ display:flex;justify-content:space-between;
+ align-items:end;gap:10px;
+}
+.mission{padding:10px 13px;border-radius:15px;width:min(310px,55vw)}
+.mission-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mission small{font-size:10px;color:var(--muted)}
+.mission b{display:block;font-size:12px;margin-top:2px}
+.timer{font-size:11px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.track{height:5px;border-radius:9px;background:rgba(255,255,255,.14);margin-top:8px;overflow:hidden}
+.track span{
+ height:100%;display:block;width:0;
+ background:linear-gradient(90deg,#f1ad7f,#ffe7ae);
+ transition:width .25s cubic-bezier(.22,1,.36,1);
+ border-radius:9px;
+}
+.hint{padding:9px 13px;border-radius:14px;font-size:10px;color:#d7deee}
+
+#toast{
+ position:absolute;
+ top:calc(140px + var(--safe-top));left:50%;
+ transform:translate(-50%,-10px) scale(.96);opacity:0;
+ padding:11px 20px;border-radius:14px;
+ background:linear-gradient(140deg,rgba(24,34,60,.96),rgba(16,24,44,.96));
+ border:1px solid var(--line-strong);
+ font-size:12.5px;font-weight:700;
+ box-shadow:0 12px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07);
+ transition:transform .22s cubic-bezier(.34,1.56,.64,1), opacity .22s ease;
+ white-space:nowrap;pointer-events:none;
+ backdrop-filter:blur(12px);
+ max-width:90vw;overflow:hidden;text-overflow:ellipsis;
+}
+#toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+#comboBadge{
+ position:fixed;
+ right:14px;top:50%;
+ transform:translateY(-50%);
+ background:linear-gradient(140deg,#ffe7b0,#efad83);
+ color:#2a1e2e;
+ padding:10px 18px;border-radius:14px;
+ font-weight:900;font-size:20px;
+ box-shadow:0 12px 30px rgba(229,174,121,.55), inset 0 1px 0 rgba(255,255,255,.5);
+ display:flex;align-items:center;gap:4px;
+ pointer-events:none;z-index:4;
+ transition:opacity .2s ease;
+}
+#comboBadge .comboX{font-size:14px;opacity:.6}
+#comboBadge small{display:block;font-size:9px;opacity:.65;font-weight:600}
+#comboBadge.pop{animation:comboPop .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes comboPop{
+ 0%{transform:translateY(-50%) scale(.5)}
+ 60%{transform:translateY(-50%) scale(1.18)}
+ 100%{transform:translateY(-50%) scale(1)}
+}
+
+#touch{
+ position:fixed;
+ bottom:calc(75px + var(--safe-bottom));
+ left:var(--safe-left);right:var(--safe-right);
+ display:none;justify-content:space-between;
+ padding:0 16px;pointer-events:none;z-index:5;
+}
+.touchgroup{display:flex;gap:9px}
+.touch{
+ pointer-events:auto;width:56px;height:56px;
+ border-radius:18px;border:1px solid rgba(255,255,255,.22);
+ background:rgba(21,33,59,.85);backdrop-filter:blur(12px);
+ font-size:22px;touch-action:none;
+ transition:transform .12s ease, background .12s ease;
+ box-shadow:0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.touch:active{background:rgba(255,255,255,.22);transform:scale(.93)}
+
+#overlay{
+ position:fixed;inset:0;z-index:10;
+ display:flex;align-items:center;justify-content:center;
+ padding:16px;
+ background:radial-gradient(ellipse at 50% 0%,#66506b55,transparent 58%),#0c1222ed;
+}
+.panel{
+ width:min(780px,100%);max-height:94vh;overflow:auto;
+ text-align:center;padding:clamp(22px,4vw,36px);
+ border-radius:28px;
+ background:linear-gradient(150deg,rgba(32,43,73,.97),rgba(17,25,47,.98));
+ border:1px solid var(--line-strong);
+ box-shadow:0 30px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07);
+ animation:panelIn .35s cubic-bezier(.22,1,.36,1);
+ scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;
+}
+.panel::-webkit-scrollbar{width:8px}
+.panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:8px}
+@keyframes panelIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+
+.eyebrow{
+ display:inline-block;padding:6px 12px;
+ border:1px solid var(--line-strong);border-radius:30px;
+ color:var(--gold);font-size:11px;
+ background:rgba(255,220,155,.06);
+}
+.hero{
+ font-size:60px;margin:12px 0 0;
+ filter:drop-shadow(0 8px 18px rgba(255,219,155,.4));
+ animation:heroFloat 4s ease-in-out infinite;
+}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+h1{
+ font-size:clamp(29px,6vw,48px);margin:0;
+ background:linear-gradient(100deg,#fff1ce,#ffd18c,#f3a9ba);
+ background-clip:text;color:transparent;font-weight:900;
+ letter-spacing:-.5px;
+}
+h2{font-size:23px;color:var(--gold);margin:8px 0}
+.desc{color:#c4cce0;line-height:2;font-size:13px;max-width:600px;margin:12px auto 18px}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+.primary,.secondary{
+ padding:12px 22px;border-radius:14px;
+ font-weight:800;font-size:13px;
+ transition:transform .15s ease, filter .15s ease, box-shadow .15s ease;
+ will-change:transform;
+}
+.primary{
+ border:0;color:#30253a;
+ background:linear-gradient(120deg,#ffe7b0,#efad83);
+ box-shadow:0 8px 24px rgba(229,174,121,.4), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.secondary{border:1px solid var(--line-strong);background:rgba(255,255,255,.06)}
+.primary:hover,.secondary:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.primary:active,.secondary:active{transform:translateY(0) scale(.97)}
+
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}
+.tile{
+ padding:12px 8px;border-radius:14px;
+ background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+ transition:transform .2s ease, background .2s ease, border-color .2s ease;
+}
+.tile:hover{transform:translateY(-2px);background:rgba(255,255,255,.07);border-color:var(--line-strong)}
+.tile i{font-style:normal;font-size:22px;display:block}
+.tile b{display:block;font-size:11px;margin-top:5px}
+.tile small{font-size:9px;color:var(--muted)}
+
+.levelgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:17px 0}
+.levelcard{
+ display:flex;flex-direction:column;align-items:center;gap:4px;
+ text-align:center;padding:14px 10px;border-radius:16px;
+ background:rgba(255,255,255,.05);border:1px solid var(--line);
+ cursor:pointer;transition:transform .2s ease, border-color .2s ease, background .2s ease;
+ color:inherit;
+}
+.levelcard:hover:not(:disabled){transform:translateY(-3px);border-color:var(--line-strong);background:rgba(255,255,255,.08)}
+.levelcard:disabled,.levelcard.locked{opacity:.4;cursor:not-allowed}
+.levelcard.complete{border-color:rgba(255,220,155,.4);background:rgba(255,220,155,.06)}
+.lc-icon{font-size:30px}
+.lc-title{font-size:12px;font-weight:700}
+.lc-sub{font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lc-stars{font-size:12px;letter-spacing:2px;color:#ffdc9b;margin-top:2px}
+
+.ach-count{font-size:11px;color:var(--muted);margin:4px 0 10px}
+.ach-list{display:flex;flex-direction:column;gap:8px;margin:12px 0;text-align:right}
+.ach{
+ display:flex;align-items:center;gap:12px;
+ padding:10px 14px;border-radius:14px;
+ background:rgba(255,255,255,.04);border:1px solid var(--line);
+}
+.ach.unlocked{background:linear-gradient(140deg,rgba(255,220,155,.12),rgba(255,184,107,.08));border-color:rgba(255,220,155,.3)}
+.ach.locked{opacity:.5}
+.ach-icon{font-size:22px;flex-shrink:0}
+.ach-info{flex:1;min-width:0}
+.ach-info b{display:block;font-size:12px}
+.ach-info small{display:block;font-size:10px;color:var(--muted);line-height:1.6}
+
+.stat-row{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);
+ font-size:12px;
+}
+.stat-row b{color:var(--gold)}
+.stat-row:last-child{border-bottom:0}
+
+.rowline{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);
+ font-size:12px;gap:12px;
+}
+.rowline:last-child{border-bottom:0}
+.switch{
+ padding:7px 14px;border:1px solid var(--line-strong);
+ border-radius:20px;background:rgba(255,255,255,.06);
+ transition:background .2s ease, transform .15s ease;
+ white-space:nowrap;
+}
+.switch:hover{transform:translateY(-1px)}
+.switch.on{background:#376b5b;border-color:#4e8f7a}
+
+.slider{
+ -webkit-appearance:none;appearance:none;
+ width:130px;height:6px;border-radius:6px;
+ background:rgba(255,255,255,.14);outline:none;
+}
+.slider::-webkit-slider-thumb{
+ -webkit-appearance:none;appearance:none;
+ width:18px;height:18px;border-radius:50%;
+ background:linear-gradient(140deg,#ffe7b0,#efad83);
+ cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.3);
+}
+.slider::-moz-range-thumb{
+ width:18px;height:18px;border-radius:50%;
+ background:linear-gradient(140deg,#ffe7b0,#efad83);
+ cursor:pointer;border:0;box-shadow:0 4px 10px rgba(0,0,0,.3);
+}
+
+.diff-picker{display:flex;gap:6px}
+.diff-picker button{
+ padding:7px 12px;border-radius:12px;border:1px solid var(--line-strong);
+ background:rgba(255,255,255,.06);font-size:11px;
+ transition:all .15s ease;
+}
+.diff-picker button.active{background:linear-gradient(120deg,#ffe7b0,#efad83);color:#30253a;border-color:transparent;font-weight:800}
+
+.footnote{font-size:10px;color:#8e9ab5;line-height:2;margin-top:14px}
+
+/* ====== DIALOGUE SYSTEM ====== */
+#dialogueOverlay{
+ position:fixed;
+ inset:0;
+ z-index:20;
+ display:flex;
+ align-items:flex-end;
+ justify-content:center;
+ padding:16px;
+ padding-bottom:calc(24px + var(--safe-bottom));
+ background:linear-gradient(to top, rgba(8,12,24,.92) 0%, rgba(8,12,24,.4) 40%, transparent 70%);
+ animation:dlgFadeIn .25s ease;
+}
+@keyframes dlgFadeIn{from{opacity:0}to{opacity:1}}
+.dlg-box{
+ width:min(820px,100%);
+ display:flex;
+ gap:14px;
+ align-items:center;
+ animation:dlgSlide .3s cubic-bezier(.22,1,.36,1);
+}
+@keyframes dlgSlide{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.dlg-portrait{
+ width:82px;height:82px;
+ border-radius:24px;
+ background:linear-gradient(140deg,#ffe4aa,#e99c8b);
+ display:grid;place-items:center;
+ font-size:44px;
+ flex-shrink:0;
+ border:2px solid var(--line-strong);
+ box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 2px 6px rgba(255,255,255,.25);
+}
+.dlg-body{
+ flex:1;
+ min-width:0;
+ background:linear-gradient(140deg,rgba(24,34,60,.97),rgba(16,24,44,.98));
+ border:1px solid var(--line-strong);
+ border-radius:20px;
+ padding:14px 20px;
+ backdrop-filter:blur(14px);
+ box-shadow:0 12px 32px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+ text-align:right;
+}
+.dlg-speaker{
+ font-size:12px;
+ color:var(--gold);
+ font-weight:800;
+ margin-bottom:6px;
+ letter-spacing:.3px;
+}
+.dlg-text{
+ font-size:14px;
+ line-height:2;
+ color:var(--ink);
+ min-height:3em;
+}
+.dlg-next{
+ padding:12px 22px;
+ border-radius:14px;
+ background:linear-gradient(120deg,#ffe7b0,#efad83);
+ color:#30253a;
+ font-weight:800;
+ font-size:13px;
+ border:0;
+ cursor:pointer;
+ flex-shrink:0;
+ box-shadow:0 8px 20px rgba(229,174,121,.4);
+ transition:transform .15s ease;
+}
+.dlg-next:active{transform:scale(.95)}
+.dlg-hint{
+ font-size:10px;
+ color:var(--muted);
+ margin-top:4px;
+ text-align:right;
+}
+
+/* ====== HOUSE SCENE ====== */
+#houseScene{
+ position:fixed;inset:0;z-index:18;
+ background:radial-gradient(circle at 50% 60%, #4a2c1c 0%, #2a1810 70%, #1a0f08 100%);
+ display:flex;align-items:center;justify-content:center;
+ padding:20px;
+ animation:houseIn .8s ease;
+}
+@keyframes houseIn{from{opacity:0}to{opacity:1}}
+.house-room{
+ width:min(760px,100%);
+ text-align:center;
+ position:relative;
+}
+.house-title{
+ font-size:clamp(22px,4vw,32px);
+ color:var(--gold);
+ font-weight:900;
+ margin-bottom:14px;
+ text-shadow:0 4px 20px rgba(255,220,155,.4);
+}
+.house-window{
+ width:140px;height:180px;
+ margin:0 auto 14px;
+ border-radius:16px;
+ background:linear-gradient(160deg, #0a1022, #1a2540);
+ border:8px solid #5a3a28;
+ position:relative;
+ overflow:hidden;
+ box-shadow:0 12px 30px rgba(0,0,0,.5), inset 0 0 40px rgba(255,220,155,.1);
+}
+.house-window::before{
+ content:'🌙';
+ position:absolute;
+ top:15px;left:20px;
+ font-size:32px;
+ filter:drop-shadow(0 0 12px #fff0c0);
+}
+.house-window::after{
+ content:'';
+ position:absolute;
+ inset:0;
+ background:
+  radial-gradient(circle at 70% 30%, #fff 1px, transparent 2px),
+  radial-gradient(circle at 40% 60%, #fff 1px, transparent 2px),
+  radial-gradient(circle at 80% 70%, #fff 1px, transparent 2px),
+  radial-gradient(circle at 25% 80%, #fff 1px, transparent 2px),
+  radial-gradient(circle at 60% 15%, #fff 1px, transparent 2px);
+ opacity:.9;
+}
+.house-korsi{
+ position:relative;
+ width:80%;max-width:420px;
+ margin:0 auto;
+ height:100px;
+ background:linear-gradient(180deg, #8b3a3a 0%, #5a1f1f 55%, #3d1414 100%);
+ border-radius:24px 24px 12px 12px;
+ box-shadow:0 18px 40px rgba(0,0,0,.6), inset 0 4px 0 rgba(255,220,155,.15);
+ display:flex;align-items:center;justify-content:center;
+ flex-wrap:wrap;
+ gap:6px;
+ padding:10px;
+}
+.house-korsi::before{
+ content:'';
+ position:absolute;
+ inset:-14px -14px 0 -14px;
+ background:radial-gradient(ellipse at center, rgba(255,220,155,.25), transparent 65%);
+ border-radius:50%;
+ z-index:-1;
+}
+.house-items{
+ display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;
+}
+.house-items span{
+ font-size:28px;
+ filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));
+ animation:itemFloat 2.5s ease-in-out infinite;
+}
+.house-items span:nth-child(2n){animation-delay:.4s}
+.house-items span:nth-child(3n){animation-delay:.8s}
+@keyframes itemFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.house-family{
+ display:flex;justify-content:space-around;align-items:flex-end;
+ margin-top:24px;gap:8px;
+}
+.house-family span{
+ font-size:clamp(36px,7vw,56px);
+ filter:drop-shadow(0 6px 12px rgba(0,0,0,.5));
+ animation:personBob 3s ease-in-out infinite;
+}
+.house-family span:nth-child(2n){animation-delay:.5s}
+.house-family span:nth-child(3n){animation-delay:1s}
+@keyframes personBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.house-candle{
+ position:absolute;
+ bottom:20px;left:50%;
+ transform:translateX(-50%);
+ font-size:32px;
+ filter:drop-shadow(0 0 20px #ffdc9b);
+ animation:candleFlicker .15s ease-in-out infinite alternate;
+}
+@keyframes candleFlicker{from{opacity:.85}to{opacity:1}}
+
+/* ====== CREDITS ====== */
+.credits-panel{
+ text-align:center;
+}
+.credits-panel .credit-line{
+ padding:10px 0;
+ font-size:13px;
+ line-height:2;
+ color:#c4cce0;
+}
+.credits-panel .credit-line b{color:var(--gold)}
+.credits-panel .credit-line:last-of-type{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
+
+@media(max-width:680px){
+ .brand small{display:none}
+ .brand{padding:6px}
+ .logo{width:31px;height:31px}
+ .stats{gap:4px}
+ .stat{min-width:53px;padding:6px}
+ .stat strong{font-size:11px}
+ .stat small{font-size:8px}
+ .hint{display:none}
+ .bottom{bottom:calc(8px + var(--safe-bottom));left:8px;right:8px}
+ .mission{width:200px;padding:8px 10px}
+ .top{top:calc(8px + var(--safe-top));left:8px;right:8px}
+ .hudbtn{width:37px;height:37px}
+ #touch{display:flex}
+ .tiles{grid-template-columns:repeat(2,1fr)}
+ .levelgrid{grid-template-columns:1fr 1fr}
+ .hero{font-size:48px}
+ #comboBadge{right:10px;padding:8px 14px;font-size:17px}
+ .diff-picker{flex-wrap:wrap}
+ .dlg-portrait{width:64px;height:64px;font-size:34px}
+ .dlg-text{font-size:13px}
+ .dlg-box{gap:10px}
+ .dlg-next{padding:10px 16px;font-size:12px}
+ #itemsBar{top:calc(58px + var(--safe-top))}
+ .item-chip{width:34px;height:34px;font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+
+<body>
+<canvas id="game" aria-label="بازی افسانه یلدا"></canvas>
+
+<div id="hud">
+ <div class="top">
+  <div class="brand glass">
+   <div class="logo">✦</div>
+   <div><b>افسانه یلدا</b><small>داستان شب یلدا</small></div>
+  </div>
+
+  <div class="stats">
+   <div class="stat glass"><strong id="lightCount">۰/۱۰</strong><small>چراغ‌ها</small></div>
+   <div class="stat glass"><strong id="lives">♥ ♥ ♥</strong><small>جان</small></div>
+   <div class="stat glass"><strong id="score">۰</strong><small>امتیاز</small></div>
+  </div>
+
+  <div class="hudBtns">
+   <button class="hudbtn" id="mapBtn" title="نقشه">⌖</button>
+   <button class="hudbtn" id="pauseBtn" title="توقف">Ⅱ</button>
+  </div>
+ </div>
+
+ <div id="itemsBar"></div>
+ <div id="toast"></div>
+
+ <div class="bottom">
+  <div class="mission glass">
+   <div class="mission-head">
+    <small id="levelInfo">سرزمین ۱ از ۱۰</small>
+    <span class="timer" id="timer">۰:۰۰</span>
+   </div>
+   <b id="mission">چراغ‌های مسیر را جمع کن</b>
+   <div class="track"><span id="progress"></span></div>
+  </div>
+  <div class="hint glass">A/D · Space · Shift · گِلاید: نگه‌داشتن Space</div>
+ </div>
+</div>
+
+<div id="comboBadge" class="hidden">
+ <span class="comboX">×</span>
+ <div>
+  <strong id="comboNum">۲</strong>
+  <small>زنجیره</small>
+ </div>
+</div>
+
+<div id="touch">
+ <div class="touchgroup">
+  <button class="touch" id="left">◀</button>
+  <button class="touch" id="right">▶</button>
+ </div>
+ <div class="touchgroup">
+  <button class="touch" id="jump">↑</button>
+  <button class="touch" id="dash">✦</button>
+ </div>
+</div>
+
+<!-- Dialogue Overlay -->
+<div id="dialogueOverlay" class="hidden">
+ <div class="dlg-box">
+  <div class="dlg-portrait" id="dlgPortrait">👩</div>
+  <div class="dlg-body">
+   <div class="dlg-speaker" id="dlgSpeaker">مادر</div>
+   <div class="dlg-text" id="dlgText">...</div>
+  </div>
+  <button class="dlg-next" id="dlgNext">ادامه ←</button>
+ </div>
+</div>
+
+<!-- House Scene -->
+<div id="houseScene" class="hidden">
+ <div class="house-room">
+  <div class="house-title">🏠 خانه‌ی مادربزرگ</div>
+  <div class="house-window"></div>
+  <div class="house-korsi">
+   <div class="house-items" id="houseItems"></div>
+  </div>
+  <div class="house-family">
+   <span>👵</span>
+   <span>👴</span>
+   <span>👩</span>
+   <span>👨</span>
+   <span>👧</span>
+   <span>🧒</span>
+  </div>
+  <div class="house-candle">🕯️</div>
+ </div>
+</div>
+
+<div id="overlay"><div class="panel" id="panel"></div></div>
+
+<script>
+'use strict';
+
+(()=>{
+// ============================================================
+// CONSTANTS
+// ============================================================
+const SAVE_KEY = 'yelda_save_v4';
+const COMBO_TIMEOUT = 2.5;
+const COMBO_MAX = 10;
+const MAX_PARTICLES = 400;
+
+const $ = id => document.getElementById(id);
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
+
+const DIFFICULTY = {
+  easy:   { lives: 5, gravity: 1488, enemySpeed: 0.8,  label: 'آسان' },
+  normal: { lives: 3, gravity: 1750, enemySpeed: 1,    label: 'عادی' },
+  hard:   { lives: 2, gravity: 2013, enemySpeed: 1.25, label: 'سخت' }
+};
+
+const POWERUP_TYPES = {
+  shield:  { icon:'🛡️', duration: 6,  color:'#5db3ff', label:'سپر' },
+  magnet:  { icon:'🧲', duration: 10, color:'#ff6b9d', label:'آهن‌ربا' },
+  scorex2: { icon:'✨', duration: 12, color:'#ffe0a0', label:'امتیاز ×۲' }
+};
+
+// ============================================================
+// ITEMS (for Yalda night)
+// ============================================================
+const ITEMS = {
+  hendoone: { icon:'🍉', name:'هندوانه', shop:'میوه‌فروشی' },
+  anar:     { icon:'🔴', name:'انار',    shop:'میوه‌فروشی' },
+  ajil:     { icon:'🥜', name:'آجیل',    shop:'آجیل‌فروشی' },
+  shirini:  { icon:'🍪', name:'شیرینی',  shop:'قنادی' },
+  sham:     { icon:'🕯️', name:'شمع',     shop:'شمع‌فروشی' },
+  hedie:    { icon:'🎁', name:'هدیه',    shop:'بازار شبانه' }
+};
+
+// ============================================================
+// SAVE SYSTEM (v4)
+// ============================================================
+const Save = {
+  data: null,
+  defaults(){
+    return {
+      version: 4,
+      unlockedLevels: 1,
+      bestScores: {},
+      bestTimes: {},
+      completedLevels: {},
+      starRatings: {},
+      achievements: {},
+      itemsCollected: {},
+      storyCompleted: false,
+      settings: {
+        sound: true, volume: 0.5, quality: 'high', vibration: true,
+        difficulty: 'normal', tutorial: true, showMinimap: true
+      }
+    };
+  },
+  load(){
+    try {
+      const raw = localStorage.getItem(SAVE_KEY) ||
+                  localStorage.getItem('yelda_save_v3') ||
+                  localStorage.getItem('yelda_save_v2');
+      if(raw){
+        const parsed = JSON.parse(raw);
+        this.data = Object.assign(this.defaults(), parsed);
+        this.data.settings = Object.assign(this.defaults().settings, parsed.settings || {});
+      } else {
+        this.data = this.defaults();
+      }
+    } catch(e){
+      this.data = this.defaults();
+    }
+    this.data.version = 4;
+    if(!this.data.itemsCollected) this.data.itemsCollected = {};
+    return this.data;
+  },
+  save(){
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch(e){}
+  }
+};
+Save.load();
+
+// ============================================================
+// ACHIEVEMENTS
+// ============================================================
+const ACHIEVEMENTS = [
+  { id:'first_light',   icon:'🌟', name:'نخستین نور',      desc:'اولین سرزمین را کامل کن' },
+  { id:'no_scratch',    icon:'🛡️', name:'بی‌خراش',          desc:'سرزمینی را بدون از دست دادن جان کامل کن' },
+  { id:'all_memories',  icon:'📜', name:'خاطره‌ها',          desc:'هر ۴ خاطره یک سرزمین را پیدا کن' },
+  { id:'speed_demon',   icon:'⚡', name:'برق‌آسا',           desc:'سرزمینی را زیر ۶۰ ثانیه کامل کن' },
+  { id:'combo_3',       icon:'🔥', name:'زنجیره سه‌گانه',   desc:'به ضریب ×۳ برس' },
+  { id:'combo_5',       icon:'💫', name:'آتش وحشی',          desc:'به ضریب ×۵ برس' },
+  { id:'combo_10',      icon:'👑', name:'استاد زنجیره',      desc:'به ضریب ×۱۰ برس' },
+  { id:'score_1000',    icon:'🏆', name:'ستاره درخشان',      desc:'۱۰۰۰ امتیاز در یک سرزمین بگیر' },
+  { id:'perfectionist', icon:'💎', name:'کامل مطلق',         desc:'سرزمینی را با ۳ ستاره کامل کن' },
+  { id:'legend',        icon:'🌙', name:'افسانه',             desc:'هر ۱۰ سرزمین را کامل کن' },
+  { id:'first_kill',    icon:'⚔️', name:'اولین شکار',        desc:'نخستین دشمن را نابود کن' },
+  { id:'hunter',        icon:'🎯', name:'شکارچی',            desc:'۱۰ دشمن در یک سرزمین نابود کن' },
+  { id:'collector',     icon:'🎁', name:'گردآورنده',         desc:'همه پاورآپ‌های یک سرزمین را جمع کن' },
+  { id:'star_master',   icon:'⭐', name:'ستاره‌شناس',        desc:'۵ سرزمین را با ۳ ستاره کامل کن' },
+  { id:'untouchable',   icon:'🧊', name:'دست‌نخورده',        desc:'سرزمینی را بدون آسیب و با ۳ ستاره کامل کن' },
+  { id:'shopper',       icon:'🛒', name:'خریدار',             desc:'همه ۶ آیتم یلدا را جمع کن' },
+  { id:'story_complete',icon:'📖', name:'قصه‌ی یلدا',        desc:'داستان را به پایان برسان' }
+];
+
+function unlockAchievement(id){
+  if(Save.data.achievements[id]) return;
+  Save.data.achievements[id] = Date.now();
+  Save.save();
+  const a = ACHIEVEMENTS.find(x => x.id === id);
+  if(a) toast('🏅 ' + a.name + ' — ' + a.desc, 3);
+}
+
+// ============================================================
+// MAPS (10 levels — story-driven)
+// ============================================================
+const maps = [
+ {
+  name:'محله‌ی ما', icon:'🏘️',
+  desc:'صبح یلدا؛ از خانه بیرون می‌زنی تا برای شب یلدا خرید کنی.',
+  sky:['#1a2340','#5a4a6a'], ground:'#3a4a44', top:'#8ab08a', plat:'#5a7a6a', accent:'#ffdc9b',
+  length:4500, style:'forest', targetTime:100,
+  item:'hendoone', dialogue:'shop_hendoone', shopName:'میوه‌فروشی'
+ },
+ {
+  name:'بازار میوه', icon:'🍉',
+  desc:'بازار میوه‌ی محله؛ انارهای سرخ و هندوانه‌های شیرین.',
+  sky:['#1a1c38','#6a3a5a'], ground:'#4a3040', top:'#c08a6a', plat:'#7a506a', accent:'#ffc1d3',
+  length:4800, style:'garden', targetTime:105,
+  item:'anar', dialogue:'shop_anar', shopName:'میوه‌فروشی'
+ },
+ {
+  name:'بازار آجیل', icon:'🥜',
+  desc:'بوی آجیل تازه و تخمه‌های بوداده در هوا پیچیده.',
+  sky:['#2a1c2a','#7a5a3a'], ground:'#4a3a2a', top:'#c09a6a', plat:'#7a5a4a', accent:'#ffe0a0',
+  length:5000, style:'city', targetTime:110,
+  item:'ajil', dialogue:'shop_ajil', shopName:'آجیل‌فروشی'
+ },
+ {
+  name:'قنادی محله', icon:'🍪',
+  desc:'قنادی پر از شیرینی‌های رنگارنگ و کیک‌های خوشمزه.',
+  sky:['#2a1c3a','#8a4a6a'], ground:'#4a3548', top:'#e0a0c0', plat:'#7a5a7a', accent:'#ffc1d3',
+  length:5200, style:'garden', targetTime:115,
+  item:'shirini', dialogue:'shop_shirini', shopName:'قنادی'
+ },
+ {
+  name:'خیابان شمع', icon:'🕯️',
+  desc:'خیابانی باریک با شمع‌های نورانی در هر گوشه.',
+  sky:['#14183a','#5a3a6a'], ground:'#3a3048', top:'#c0a0b0', plat:'#6a4a6a', accent:'#ffe8c0',
+  length:5400, style:'city', targetTime:120,
+  item:'sham', dialogue:'shop_sham', shopName:'شمع‌فروشی'
+ },
+ {
+  name:'بازار شبانه', icon:'🏮',
+  desc:'بازار شبانه‌ی پرنور؛ جایی برای خرید هدیه‌ی یلدا.',
+  sky:['#18142e','#6a3a4a'], ground:'#3a2a3a', top:'#d0a080', plat:'#6a4a5a', accent:'#ffdc9b',
+  length:5600, style:'castle', targetTime:125,
+  item:'hedie', dialogue:'shop_hedie', shopName:'بازار شبانه'
+ },
+ {
+  name:'پل قدیمی', icon:'🌉',
+  desc:'از روی پل چوبی قدیمی باید از رودخانه بگذری.',
+  sky:['#1a2a40','#5a8a9a'], ground:'#3a4a5a', top:'#a0c0d0', plat:'#5a7a8a', accent:'#bceef2',
+  length:5800, style:'water', targetTime:125
+ },
+ {
+  name:'تپه‌ی برفی', icon:'❄️',
+  desc:'تپه‌ای پوشیده از برف؛ راه کوتاه به خانه‌ی مادربزرگ.',
+  sky:['#2a4060','#90b8cc'], ground:'#708896', top:'#f0f8fc', plat:'#a0c0d0', accent:'#fff',
+  length:6200, style:'snow', targetTime:130
+ },
+ {
+  name:'جنگل کاج', icon:'🌲',
+  desc:'جنگلی آرام با درختان بلند کاج؛ نزدیک خانه‌ی مادربزرگ.',
+  sky:['#141e30','#4a6a5a'], ground:'#2a4a3a', top:'#80a080', plat:'#4a6a5a', accent:'#c0e0c0',
+  length:6600, style:'forest', targetTime:135
+ },
+ {
+  name:'خانه‌ی مادربزرگ', icon:'🏠',
+  desc:'آخرین مسیر؛ خانه‌ی گرم مادربزرگ در انتظار توست.',
+  sky:['#3a2040','#a05a6a'], ground:'#4a3548', top:'#e0a080', plat:'#7a5a6a', accent:'#ffe5a7',
+  length:7200, style:'castle', targetTime:145
+ }
+];
+
+// ============================================================
+// DIALOGUES
+// ============================================================
+const DIALOGUES = {
+  intro: [
+    { speaker:'مادر', icon:'👩', text:'آرشیا جان! امشب شب یلدا است. مهمان داریم.' },
+    { speaker:'آرشیا', icon:'🧒', text:'چشم مامان! میرم از مغازه‌ها وسایل بخرم.' },
+    { speaker:'مادر', icon:'👩', text:'آفرین پسرم. اول برو میوه‌فروشی، هندوانه و انار بگیر.' },
+    { speaker:'مادر', icon:'👩', text:'بعد آجیل‌فروشی، قنادی، شمع‌فروشی و بازار شبانه.' },
+    { speaker:'مادر', icon:'👩', text:'وقتی همه چیز خریدی، برو خانه‌ی مادربزرگ.' },
+    { speaker:'آرشیا', icon:'🧒', text:'باشه مامان! من رفتم!' }
+  ],
+  shop_hendoone: [
+    { speaker:'میوه‌فروش', icon:'👨‍🦱', text:'سلام آرشیا! چه خبر؟' },
+    { speaker:'آرشیا', icon:'🧒', text:'سلام! برای شب یلدا هندوانه می‌خوام.' },
+    { speaker:'میوه‌فروش', icon:'👨‍🦱', text:'به‌به! چه هندوانه‌ای! سرخ و شیرین.' },
+    { speaker:'آرشیا', icon:'🧒', text:'ممنون! اینو می‌برم.' }
+  ],
+  shop_anar: [
+    { speaker:'میوه‌فروش', icon:'👩‍🦰', text:'سلام کوچولو! انار می‌خوای؟' },
+    { speaker:'آرشیا', icon:'🧒', text:'بله! انار سرخ و دونه‌دونه برای یلدا.' },
+    { speaker:'میوه‌فروش', icon:'👩‍🦰', text:'این انارها از باغ‌های شهره، عالیه!' },
+    { speaker:'آرشیا', icon:'🧒', text:'عالیه! برم!' }
+  ],
+  shop_ajil: [
+    { speaker:'آجیل‌فروش', icon:'👨‍🦳', text:'سلام! آجیل یلدا می‌خوای؟' },
+    { speaker:'آرشیا', icon:'🧒', text:'بله! پسته، بادوم، تخمه، همه‌چی!' },
+    { speaker:'آجیل‌فروش', icon:'👨‍🦳', text:'یه بسته‌ی مخصوص برات می‌بندم.' },
+    { speaker:'آرشیا', icon:'🧒', text:'مرسی! مامان خوشحال می‌شه.' }
+  ],
+  shop_shirini: [
+    { speaker:'قناد', icon:'👩‍🦱', text:'سلام! به قنادی خوش اومدی.' },
+    { speaker:'آرشیا', icon:'🧒', text:'سلام! شیرینی یلدا می‌خوام.' },
+    { speaker:'قناد', icon:'👩‍🦱', text:'کیک، شیرینی خشک، نان برنجی... کدوم؟' },
+    { speaker:'آرشیا', icon:'🧒', text:'همه‌شو! شب یلداست دیگه!' }
+  ],
+  shop_sham: [
+    { speaker:'شمع‌فروش', icon:'👴', text:'سلام! شمع می‌خوای؟' },
+    { speaker:'آرشیا', icon:'🧒', text:'بله! برای روی کرسی شب یلدا.' },
+    { speaker:'شمع‌فروش', icon:'👴', text:'این شمع‌های عسلی، نور گرمی دارن.' },
+    { speaker:'آرشیا', icon:'🧒', text:'چقدر قشنگن! بردارم.' }
+  ],
+  shop_hedie: [
+    { speaker:'بازارگرد', icon:'🧙', text:'سلام کوچولو! دنبال چی می‌گردی؟' },
+    { speaker:'آرشیا', icon:'🧒', text:'یه هدیه برای مادربزرگ می‌خوام.' },
+    { speaker:'بازارگرد', icon:'🧙', text:'این شال قشنگ رو ببین؛ دست‌بافه.' },
+    { speaker:'آرشیا', icon:'🧒', text:'وای چقدر قشنگه! مادربزرگ عاشقش می‌شه.' }
+  ],
+  path_bridge: [
+    { speaker:'آرشیا', icon:'🧒', text:'پل قدیمی! باید از این طرف برم.' },
+    { speaker:'آرشیا', icon:'🧒', text:'کمی می‌لرزه... ولی محکمه.' }
+  ],
+  path_snow: [
+    { speaker:'آرشیا', icon:'🧒', text:'وای چقدر برف می‌باره!' },
+    { speaker:'آرشیا', icon:'🧒', text:'باید سریع‌تر برم که سردم نشه.' }
+  ],
+  path_forest: [
+    { speaker:'آرشیا', icon:'🧒', text:'بوی کاج میاد. نزدیک خونه‌ی مادربزرگم.' },
+    { speaker:'آرشیا', icon:'🧒', text:'از این مسیر کوتاه‌تره.' }
+  ],
+  grandmaOutside: [
+    { speaker:'مادربزرگ', icon:'👵', text:'آرشیا! پسرم! اومدی!' },
+    { speaker:'آرشیا', icon:'🧒', text:'سلام مادربزرگ! خسته نباشی.' },
+    { speaker:'مادربزرگ', icon:'👵', text:'خسته نباشی پسرم! چه زحمتی کشیدی.' },
+    { speaker:'آرشیا', icon:'🧒', text:'همه چیز خریدم مادربزرگ! انار، هندوانه، آجیل...' },
+    { speaker:'مادربزرگ', icon:'👵', text:'آفرین به تو! بیا تو خونه، همه منتظرن.' },
+    { speaker:'آرشیا', icon:'🧒', text:'بریم مادربزرگ!' }
+  ],
+  house1: [
+    { speaker:'مادر', icon:'👩', text:'آرشیا! رسیدی! بذار ببینم چی خریدی.' },
+    { speaker:'آرشیا', icon:'🧒', text:'انار، هندوانه، آجیل، شیرینی، شمع، هدیه...' },
+    { speaker:'مادر', icon:'👩', text:'آفرین پسرم! یه شب یلدای عالی می‌شه.' }
+  ],
+  house2: [
+    { speaker:'عمو', icon:'👨', text:'آرشیا اومد! چه خبر پسرم؟' },
+    { speaker:'آرشیا', icon:'🧒', text:'سلام عمو! همه چیز خریدم.' },
+    { speaker:'عمو', icon:'👨', text:'دستت درد نکنه! آفرین.' }
+  ],
+  house3: [
+    { speaker:'دخترعمو', icon:'👧', text:'آرشیا! بیا بازی کنیم تا همه جمع بشن!' },
+    { speaker:'آرشیا', icon:'🧒', text:'باشه! ولی اول باید چیزها رو بذاریم سر کرسی.' },
+    { speaker:'دخترعمو', icon:'👧', text:'چه شیطون شدی تو!' }
+  ],
+  house4: [
+    { speaker:'پدربزرگ', icon:'👴', text:'بیا پسرم. قصه‌های یلدا یادت هست؟' },
+    { speaker:'آرشیا', icon:'🧒', text:'آره بابابزرگ! قصه‌ی انار و دیو...' },
+    { speaker:'پدربزرگ', icon:'👴', text:'آفرین! امشب برات می‌گم.' }
+  ],
+  house5: [
+    { speaker:'مادربزرگ', icon:'👵', text:'همه دور کرسی جمع بشید! یلدا شروع شد!' },
+    { speaker:'همه', icon:'👨‍👩‍👧‍👦', text:'یلدا مبارک! 🎉' },
+    { speaker:'آرشیا', icon:'🧒', text:'یلدا مبارک! چه شب قشنگی!' }
+  ]
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let W = innerWidth, H = innerHeight, DPR = 1;
+let world = null, level = 0, state = 'menu', last = 0, time = 0;
+let score = 0, toastLeft = 0, shake = 0, raf = 0, idleRaf = 0;
+let levelTime = 0;
+let combo = 0, comboTimer = 0;
+let lastLights = -1, lastScore = -1, lastLives = -1;
+let activePowerups = [];
+let killsThisLevel = 0;
+let tutorialQueue = [];
+let gamepadConnected = false;
+
+const cam = { x: 0, y: 0 };
+const texts = [];
+
+// Particle pool
+const particlePool = Array.from({length: MAX_PARTICLES}, () => ({
+  x:0,y:0,vx:0,vy:0,life:0,max:1,size:2,color:'#fff',active:false
+}));
+let particleIdx = 0;
+
+let bgGrad = null, bgGradKey = '';
+let vignetteGrad = null, vignetteKey = '';
+
+let audio = null;
+
+// Inputs
+const kbd = { left:false, right:false, jump:false, dash:false };
+const pad = { left:false, right:false, jump:false, dash:false };
+const keys = { left:false, right:false, jump:false, dash:false, jumpTap:false, dashTap:false };
+
+// Player
+const player = {
+  x:0,y:0,w:30,h:44,vx:0,vy:0,
+  ground:false,coyote:0,buffer:0,jumps:0,
+  face:1,dash:0,dashCD:0,inv:0,
+  lives:3,cpX:65,cpY:0,anim:0,
+  squash:0, gliding:false, damageTaken:0,
+  platform:null, shield:false
+};
+
+const canvas = $('game');
+const ctx = canvas.getContext('2d', {alpha:false});
+
+// Dialogue state
+let dlgLines = [];
+let dlgIndex = 0;
+let dlgCallback = null;
+let dlgActive = false;
+let dlgPrevState = null;
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function vibrate(ms){
+  if(!Save.data.settings.vibration) return;
+  if(navigator.vibrate) try { navigator.vibrate(ms); } catch(e){}
+}
+
+function fmtTime(sec){
+  if(!isFinite(sec) || sec < 0) sec = 0;
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return fa(String(m) + ':' + String(s).padStart(2, '0'));
+}
+
+function bump(el){
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
+}
+
+function rectHit(a, b){
+  return a.x < b.x + b.w && a.x + a.w > b.x &&
+         a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function round(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+function getDiff(){
+  return DIFFICULTY[Save.data.settings.difficulty || 'normal'];
+}
+
+function hasPower(type){
+  return activePowerups.some(p => p.type === type);
+}
+
+// ============================================================
+// DIALOGUE SYSTEM
+// ============================================================
+function startDialogue(lines, callback){
+  if(!lines || lines.length === 0){
+    if(callback) callback();
+    return;
+  }
+  dlgLines = lines;
+  dlgIndex = 0;
+  dlgCallback = callback;
+  dlgActive = true;
+  dlgPrevState = state;
+  state = 'dialogue';
+
+  // Stop game input
+  keys.left = keys.right = keys.jump = keys.dash = false;
+  kbd.left = kbd.right = kbd.jump = kbd.dash = false;
+  pad.left = pad.right = pad.jump = pad.dash = false;
+
+  $('dialogueOverlay').classList.remove('hidden');
+  showDialogueLine();
+}
+
+function showDialogueLine(){
+  const line = dlgLines[dlgIndex];
+  if(!line) return;
+
+  $('dlgPortrait').textContent = line.icon || '💬';
+  $('dlgSpeaker').textContent = line.speaker || '';
+  $('dlgText').textContent = line.text || '';
+  $('dlgNext').textContent = (dlgIndex === dlgLines.length - 1) ? 'پایان ✓' : 'ادامه ←';
+}
+
+function advanceDialogue(){
+  if(!dlgActive) return;
+  dlgIndex++;
+  tone(520, 0.06);
+  if(dlgIndex >= dlgLines.length){
+    endDialogue();
+  } else {
+    showDialogueLine();
+  }
+}
+
+function endDialogue(){
+  dlgActive = false;
+  $('dialogueOverlay').classList.add('hidden');
+  const cb = dlgCallback;
+  dlgCallback = null;
+  dlgLines = [];
+  dlgIndex = 0;
+  if(cb) cb();
+}
+
+$('dlgNext').onclick = advanceDialogue;
+
+// ============================================================
+// ITEMS
+// ============================================================
+function collectItem(itemId){
+  if(!itemId) return;
+  Save.data.itemsCollected[itemId] = true;
+  Save.save();
+  updateItemsBar();
+
+  // Check "shopper" achievement
+  const allItems = Object.keys(ITEMS);
+  if(allItems.every(id => Save.data.itemsCollected[id])){
+    unlockAchievement('shopper');
+  }
+}
+
+function updateItemsBar(){
+  const bar = $('itemsBar');
+  const collected = Object.keys(Save.data.itemsCollected).filter(id => Save.data.itemsCollected[id]);
+  const html = collected.map(id => {
+    const item = ITEMS[id];
+    return '<div class="item-chip" title="' + item.name + '">' + item.icon + '</div>';
+  }).join('');
+
+  if(bar.innerHTML !== html) bar.innerHTML = html;
+}
+
+// ============================================================
+// RESIZE
+// ============================================================
+function resize(){
+  const old = world ? world.ground : null;
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth;
+  H = innerHeight;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  bgGrad = null;
+  vignetteGrad = null;
+
+  if(world && old){
+    const dy = H - 100 - old;
+    world.ground = H - 100;
+    for(const p of world.platforms){
+      p.y += dy;
+      if(p.base !== undefined) p.base += dy;
+    }
+    for(const arr of [world.lights, world.bits, world.memories, world.checkpoints, world.springs, world.enemies, world.powerups]){
+      for(const o of arr) o.y += dy;
+    }
+    player.y += dy;
+    player.cpY += dy;
+  }
+}
+addEventListener('resize', resize);
+resize();
+
+// ============================================================
+// WORLD BUILDER — NO DECOR ON PLATFORMS!
+// ============================================================
+function buildWorld(i){
+  const cfg = maps[i];
+  const ground = H - 100;
+  const platforms = [];
+  const gaps = [];
+  let cursor = 0;
+
+  // Gaps scale with level length
+  const gapCount = Math.min(9, Math.floor(cfg.length / 500));
+  const gapSpacing = (cfg.length - 400) / gapCount;
+
+  for(let n = 0; n < gapCount; n++){
+    const x = 420 + n * gapSpacing + (n % 2) * 25;
+    const w = 105 + (n % 3) * 15;
+    gaps.push([x, x + w]);
+  }
+
+  for(const [a, b] of gaps){
+    if(a > cursor) platforms.push({ x: cursor, y: ground, w: a - cursor - 2, h: 190, type: 'ground' });
+    cursor = b;
+  }
+  platforms.push({ x: cursor, y: ground, w: cfg.length - cursor, h: 190, type: 'ground' });
+
+  // Floating platforms
+  const floatCount = Math.floor(cfg.length / 175);
+  const rows = [];
+  for(let n = 0; n < floatCount; n++){
+    const x = 150 + n * 174 + (n % 3) * 13;
+    const y = ground - 105 - (n % 4) * 39;
+    const w = 78 + (n % 3) * 15;
+    rows.push({ x, y, w });
+    platforms.push({
+      x, y, w, h: 14, type: 'float',
+      moving: [5, 11, 16, 22].includes(n),
+      base: y, amp: 18 + (n % 3) * 5, phase: n * 1.1,
+      dy: 0, prevY: y
+    });
+  }
+
+  // Bonus platforms
+  for(let n = 0; n < Math.floor(cfg.length / 590); n++){
+    platforms.push({
+      x: 520 + n * 590,
+      y: ground - 300 - (n % 2) * 24,
+      w: 66, h: 13, type: 'bonus'
+    });
+  }
+
+  // Lights (10 per level, spread out)
+  const lights = Array.from({length: 10}, (_, n) => ({
+    x: 225 + n * ((cfg.length - 400) / 10),
+    y: rows[(n * 2) % rows.length].y - 43,
+    phase: n * 0.8, got: false
+  }));
+
+  // Bits (spread over longer map)
+  const bitCount = Math.min(60, 34 + Math.floor(cfg.length / 200));
+  const bits = Array.from({length: bitCount}, (_, n) => ({
+    x: 125 + n * ((cfg.length - 200) / bitCount),
+    y: ground - 40 - (n % 4) * 38,
+    phase: n * 0.4, got: false
+  }));
+
+  // Memories (4 per level)
+  const memories = Array.from({length: 4}, (_, n) => ({
+    x: 650 + n * (cfg.length / 5),
+    y: ground - 60, got: false,
+    label: ['قصه مادربزرگ','انار و هندوانه','گرمای دورهمی','آواز شبانه'][n]
+  }));
+
+  // Checkpoints
+  const cpCount = 4;
+  const checkpoints = Array.from({length: cpCount}, (_, n) => ({
+    x: 700 + n * (cfg.length / (cpCount + 1)),
+    y: ground - 40, active: false
+  }));
+
+  // Springs
+  const springCount = 4;
+  const springs = Array.from({length: springCount}, (_, n) => ({
+    x: 1050 + n * (cfg.length / (springCount + 1)),
+    y: ground - 14, w: 32, h: 14, last: -99
+  }));
+
+  // Enemies (more on longer maps)
+  const enemyCount = Math.min(10, 6 + Math.floor(cfg.length / 700));
+  const enemies = Array.from({length: enemyCount}, (_, n) => {
+    const ex = 550 + n * ((cfg.length - 800) / enemyCount);
+    return {
+      x: ex, y: ground - 22, w: 30, h: 22,
+      minX: ex - 100, maxX: ex + 100,
+      vx: 55, alive: true, phase: n * 0.5, squash: 0
+    };
+  });
+
+  // Powerups
+  const powerupCount = Math.min(5, 3 + Math.floor(cfg.length / 1500));
+  const powerupTypes = ['shield', 'scorex2', 'magnet', 'shield', 'scorex2'];
+  const powerups = Array.from({length: powerupCount}, (_, n) => ({
+    x: 500 + n * (cfg.length / powerupCount),
+    y: ground - 200 - (n % 2) * 30,
+    w: 32, h: 32, type: powerupTypes[n % powerupTypes.length],
+    got: false, phase: Math.random() * 6
+  }));
+
+  return {
+    cfg, ground, length: cfg.length, platforms,
+    lights, bits, memories, checkpoints, springs,
+    enemies, powerups,
+    goal: cfg.length - 105,
+    hasItem: !!cfg.item
+  };
+}
+
+// ============================================================
+// HUD
+// ============================================================
+function setHUD(){
+  const n = world.lights.filter(o => o.got).length;
+  const lc = $('lightCount'), lv = $('lives'), sc = $('score');
+
+  lc.textContent = fa(n) + '/۱۰';
+  lv.textContent = player.lives ? '♥ '.repeat(player.lives) : '۰';
+  sc.textContent = fa(score);
+
+  if(n !== lastLights){ lastLights = n; bump(lc); }
+  if(player.lives !== lastLives){ lastLives = player.lives; bump(lv); }
+  if(score !== lastScore){ lastScore = score; bump(sc); }
+
+  $('progress').style.width = (n * 10) + '%';
+
+  const cfg = maps[level];
+  if(cfg.item){
+    $('mission').textContent = n === 10
+      ? 'به ' + cfg.shopName + ' برس'
+      : 'چراغ‌های مسیر را جمع کن';
+  } else {
+    $('mission').textContent = n === 10 ? 'به مقصد برس' : 'چراغ‌های مسیر را جمع کن';
+  }
+  $('levelInfo').textContent = 'سرزمین ' + fa(level + 1) + ' از ' + fa(maps.length);
+}
+
+function updateComboUI(){
+  const badge = $('comboBadge');
+  if(combo >= 2){
+    badge.classList.remove('hidden');
+    $('comboNum').textContent = fa(combo);
+    badge.classList.remove('pop');
+    void badge.offsetWidth;
+    badge.classList.add('pop');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+function toast(s, d = 2){
+  $('toast').textContent = s;
+  $('toast').classList.add('show');
+  toastLeft = d;
+}
+
+// ============================================================
+// AUDIO
+// ============================================================
+function tone(f = 500, d = 0.1, type = 'sine'){
+  if(!Save.data.settings.sound) return;
+  const vol = Save.data.settings.volume;
+  if(vol <= 0) return;
+
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.type = type;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.035 * vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + d);
+    o.connect(g);
+    g.connect(audio.destination);
+    o.start();
+    o.stop(audio.currentTime + d);
+  } catch(e){}
+}
+
+// ============================================================
+// PARTICLES
+// ============================================================
+function burst(x, y, c = 16, color = '#ffe0a0'){
+  if(Save.data.settings.quality === 'low') c = Math.ceil(c / 2);
+  for(let i = 0; i < c; i++){
+    const p = particlePool[particleIdx];
+    particleIdx = (particleIdx + 1) % MAX_PARTICLES;
+    const a = Math.random() * Math.PI * 2;
+    const v = 40 + Math.random() * 170;
+    p.x = x; p.y = y;
+    p.vx = Math.cos(a) * v;
+    p.vy = Math.sin(a) * v;
+    p.life = 0.8 + Math.random() * 0.4;
+    p.max = 1.2;
+    p.size = 2 + Math.random() * 3;
+    p.color = color;
+    p.active = true;
+  }
+}
+
+function dust(x, y, count = 6){
+  if(Save.data.settings.quality === 'low') count = Math.ceil(count / 2);
+  for(let i = 0; i < count; i++){
+    const p = particlePool[particleIdx];
+    particleIdx = (particleIdx + 1) % MAX_PARTICLES;
+    p.x = x + (Math.random() - 0.5) * 20;
+    p.y = y + Math.random() * 4;
+    p.vx = (Math.random() - 0.5) * 60;
+    p.vy = -20 - Math.random() * 40;
+    p.life = 0.4 + Math.random() * 0.3;
+    p.max = 0.7;
+    p.size = 2 + Math.random() * 2;
+    p.color = '#d4c9b8';
+    p.active = true;
+  }
+}
+
+function dashTrail(){
+  for(let i = 0; i < 2; i++){
+    const p = particlePool[particleIdx];
+    particleIdx = (particleIdx + 1) % MAX_PARTICLES;
+    p.x = player.x + 15 + (Math.random() - 0.5) * 10;
+    p.y = player.y + 12 + Math.random() * 20;
+    p.vx = -player.face * (30 + Math.random() * 60);
+    p.vy = (Math.random() - 0.5) * 40;
+    p.life = 0.35;
+    p.max = 0.35;
+    p.size = 3 + Math.random() * 2;
+    p.color = '#ffe2a0';
+    p.active = true;
+  }
+}
+
+function floatText(x, y, s){
+  texts.push({ x, y, s, life: 1.4 });
+}
+
+// ============================================================
+// COMBO
+// ============================================================
+function addCombo(){
+  combo = Math.min(COMBO_MAX, combo + 1);
+  comboTimer = COMBO_TIMEOUT;
+  if(combo >= 3) unlockAchievement('combo_3');
+  if(combo >= 5) unlockAchievement('combo_5');
+  if(combo >= 10) unlockAchievement('combo_10');
+  updateComboUI();
+}
+
+function comboMult(){
+  return combo || 1;
+}
+
+function resetCombo(){
+  combo = 0;
+  comboTimer = 0;
+  updateComboUI();
+}
+
+// ============================================================
+// POWERUPS
+// ============================================================
+function addPowerup(type){
+  const def = POWERUP_TYPES[type];
+  const existing = activePowerups.find(p => p.type === type);
+  if(existing){
+    existing.time = def.duration;
+  } else {
+    activePowerups.push({ type, time: def.duration });
+  }
+  tone(880, 0.15, 'triangle');
+  vibrate(30);
+}
+
+function updatePowerups(dt){
+  for(let i = activePowerups.length - 1; i >= 0; i--){
+    activePowerups[i].time -= dt;
+    if(activePowerups[i].time <= 0){
+      const type = activePowerups[i].type;
+      activePowerups.splice(i, 1);
+      if(type === 'shield') player.shield = false;
+      tone(300, 0.2, 'sawtooth');
+    }
+  }
+  player.shield = hasPower('shield');
+}
+
+// ============================================================
+// GAME FLOW
+// ============================================================
+function startGame(){
+  // Intro dialogue first, then level 1
+  startDialogue(DIALOGUES.intro, () => {
+    startLevel(0);
+  });
+}
+
+function startLevel(i){
+  cancelAnimationFrame(idleRaf);
+  cancelAnimationFrame(raf);
+
+  score = 0;
+  killsThisLevel = 0;
+  lastLights = lastScore = lastLives = -1;
+  player.lives = getDiff().lives;
+  player.damageTaken = 0;
+  keys.jumpTap = keys.dashTap = false;
+  activePowerups = [];
+  resetCombo();
+  levelTime = 0;
+
+  load(i);
+
+  state = 'playing';
+  $('overlay').classList.add('hidden');
+  $('dialogueOverlay').classList.add('hidden');
+  $('houseScene').classList.add('hidden');
+  $('hud').classList.add('active');
+  last = performance.now();
+  raf = requestAnimationFrame(loop);
+}
+
+function continueGame(){
+  for(let i = 0; i < maps.length; i++){
+    if(i < Save.data.unlockedLevels && !Save.data.completedLevels[i]) return startLevel(i);
+  }
+  startLevel(Math.min(Save.data.unlockedLevels - 1, maps.length - 1));
+}
+
+function load(i){
+  level = i;
+  world = buildWorld(i);
+  time = 0;
+  levelTime = 0;
+  resetCombo();
+
+  player.x = 65;
+  player.y = world.ground - player.h;
+  player.vx = player.vy = 0;
+  player.ground = false;
+  player.jumps = 0;
+  player.dash = player.dashCD = 0;
+  player.inv = 0;
+  player.squash = 0;
+  player.gliding = false;
+  player.platform = null;
+  player.shield = false;
+  player.cpX = 65;
+  player.cpY = player.y;
+
+  keys.jumpTap = keys.dashTap = false;
+  activePowerups = [];
+
+  cam.x = cam.y = 0;
+  for(const p of particlePool) p.active = false;
+  particleIdx = 0;
+  texts.length = 0;
+  lastLights = lastScore = lastLives = -1;
+
+  // Tutorial for first level
+  if(i === 0 && Save.data.settings.tutorial){
+    tutorialQueue = [
+      { x: 200, text: 'A/D یا ← → برای حرکت' },
+      { x: 500, text: 'Space برای پرش — دوباره در هوا = پرش دوم' },
+      { x: 900, text: 'Shift یا ✦ = جهش سریع' },
+      { x: 1200, text: '👾 از بالا روی دشمن بپر تا نابودش کنی' },
+      { x: 1500, text: '🏮 فانوس‌ها نقطه ذخیره‌اند' },
+      { x: 1900, text: '🎁 پاورآپ‌ها را جمع کن!' }
+    ];
+  } else {
+    tutorialQueue = [];
+  }
+
+  setHUD();
+  updateItemsBar();
+  toast(maps[i].icon + '  ' + maps[i].name, 2.1);
+}
+
+function updateTutorial(){
+  if(tutorialQueue.length === 0) return;
+  const next = tutorialQueue[0];
+  if(player.x >= next.x){
+    toast('💡 ' + next.text, 3.2);
+    tutorialQueue.shift();
+  }
+}
+
+// ============================================================
+// INPUT
+// ============================================================
+function updateInput(){
+  if(gamepadConnected){
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    let found = false;
+    for(const p of pads){
+      if(!p) continue;
+      found = true;
+      const ax = p.axes[0] || 0;
+      pad.left = ax < -0.35;
+      pad.right = ax > 0.35;
+      pad.jump = (p.buttons[0] && p.buttons[0].pressed) ||
+                 (p.buttons[1] && p.buttons[1].pressed) || false;
+      pad.dash = (p.buttons[5] && p.buttons[5].pressed) ||
+                 (p.buttons[7] && p.buttons[7].pressed) || false;
+    }
+    if(!found) pad.left = pad.right = pad.jump = pad.dash = false;
+  }
+
+  keys.left = kbd.left || pad.left;
+  keys.right = kbd.right || pad.right;
+
+  const jumpDown = kbd.jump || pad.jump;
+  const dashDown = kbd.dash || pad.dash;
+
+  if(jumpDown && !keys.jump) keys.jumpTap = true;
+  if(dashDown && !keys.dash) keys.dashTap = true;
+
+  keys.jump = jumpDown;
+  keys.dash = dashDown;
+}
+
+// ============================================================
+// PHYSICS
+// ============================================================
+function physics(dt){
+  const oldY = player.y;
+  const vyBefore = player.vy;
+  const wasGround = player.ground;
+  const gravity = getDiff().gravity;
+
+  player.inv = Math.max(0, player.inv - dt);
+  player.dashCD = Math.max(0, player.dashCD - dt);
+
+  if(player.ground) player.coyote = 0.13;
+  else player.coyote = Math.max(0, player.coyote - dt);
+
+  if(keys.jumpTap) player.buffer = 0.16;
+  player.buffer = Math.max(0, player.buffer - dt);
+
+  // Jump 1
+  if(player.buffer > 0 && (player.ground || player.coyote > 0)){
+    player.vy = -660;
+    player.ground = false;
+    player.jumps = 1;
+    player.buffer = 0;
+    player.squash = -0.35;
+    burst(player.x + 15, player.y + 42, 7, '#ffe9b7');
+    tone(430, 0.08);
+    vibrate(10);
+  } else if(player.buffer > 0 && player.jumps < 2){
+    player.vy = -610;
+    player.jumps++;
+    player.buffer = 0;
+    player.squash = -0.35;
+    burst(player.x + 15, player.y + 22, 12, '#bceeff');
+    tone(630, 0.1);
+    vibrate(10);
+  }
+
+  // Dash
+  if(keys.dashTap && player.dashCD <= 0){
+    player.dash = 0.16;
+    player.dashCD = 0.82;
+    player.vx = player.face * 700;
+    player.vy *= 0.2;
+    burst(player.x + 15, player.y + 20, 12, '#ffe0a0');
+    tone(300, 0.1, 'triangle');
+    vibrate(15);
+  }
+
+  // Glide
+  if(keys.jump && player.vy > 60 && !player.ground && player.jumps >= 1){
+    player.vy *= 0.82;
+    player.gliding = true;
+    if(Math.random() < 0.3) dashTrail();
+  } else {
+    player.gliding = false;
+  }
+
+  if(player.dash <= 0){
+    if(keys.left){ player.vx -= 1900 * dt; player.face = -1; }
+    if(keys.right){ player.vx += 1900 * dt; player.face = 1; }
+    if(!keys.left && !keys.right) player.vx *= Math.pow(0.001, dt);
+
+    player.vx = Math.max(-315, Math.min(315, player.vx));
+    player.vy += gravity * dt;
+    player.vy = Math.min(1000, player.vy);
+  } else {
+    player.dash -= dt;
+    dashTrail();
+  }
+
+  if(!keys.jump && player.vy < -180) player.vy *= 0.96;
+
+  player.x = Math.max(0, Math.min(world.length - player.w, player.x + player.vx * dt));
+  player.y += player.vy * dt;
+  player.ground = false;
+  player.platform = null;
+
+  for(const p of world.platforms){
+    if(player.x + player.w <= p.x || player.x >= p.x + p.w) continue;
+    const oldBottom = oldY + player.h;
+    const newBottom = player.y + player.h;
+    if(player.vy >= 0 && oldBottom <= p.y + 8 && newBottom >= p.y && player.y < p.y){
+      player.y = p.y - player.h;
+      player.vy = 0;
+      player.ground = true;
+      player.jumps = 0;
+      player.platform = p;
+    } else if(player.vy < 0 && oldY >= p.y + p.h - 5 && player.y < p.y + p.h){
+      player.y = p.y + p.h;
+      player.vy = 0;
+    }
+  }
+
+  if(!wasGround && player.ground){
+    const impact = Math.min(1, vyBefore / 800);
+    player.squash = 0.25 + impact * 0.2;
+    if(impact > 0.3){
+      dust(player.x + 15, player.y + player.h, 6 + Math.floor(impact * 10));
+      vibrate(Math.floor(5 + impact * 10));
+      if(impact > 0.6) shake = Math.max(shake, 3 + impact * 3);
+    }
+  }
+
+  player.squash *= Math.pow(0.001, dt);
+
+  // Springs
+  if(vyBefore > 60){
+    for(const s of world.springs){
+      if(time - s.last > 0.32 && rectHit(player, s)){
+        player.y = s.y - player.h;
+        player.vy = -850;
+        player.ground = false;
+        player.jumps = 1;
+        player.squash = -0.5;
+        s.last = time;
+        burst(s.x + s.w / 2, s.y, 12, '#a6f0cb');
+        toast('پرش فنری!', 1.5);
+        tone(520, 0.12, 'triangle');
+        vibrate(20);
+        break;
+      }
+    }
+  }
+
+  player.anim += Math.abs(player.vx) * dt * 0.04;
+
+  if(player.y > H + 150) loseLife();
+}
+
+// ============================================================
+// ENEMIES
+// ============================================================
+function updateEnemies(dt){
+  const speedMult = getDiff().enemySpeed;
+
+  for(const e of world.enemies){
+    if(!e.alive){
+      if(e.squash > 0) e.squash -= dt * 3;
+      continue;
+    }
+
+    e.x += e.vx * speedMult * dt;
+    if(e.x < e.minX){ e.x = e.minX; e.vx = Math.abs(e.vx); }
+    if(e.x + e.w > e.maxX){ e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }
+    e.phase += dt * 4;
+
+    const eBox = { x: e.x, y: e.y, w: e.w, h: e.h };
+    const pBox = { x: player.x + 4, y: player.y + 4, w: player.w - 8, h: player.h - 8 };
+
+    if(rectHit(pBox, eBox)){
+      const isStomp = player.vy > 50 && (player.y + player.h) < (e.y + e.h * 0.5);
+
+      if(isStomp){
+        e.alive = false;
+        e.squash = 1;
+        killsThisLevel++;
+        player.vy = -450;
+        player.jumps = Math.max(1, player.jumps);
+        addCombo();
+        const pts = 50 * comboMult() * (hasPower('scorex2') ? 2 : 1);
+        score += pts;
+        burst(e.x + e.w/2, e.y + e.h/2, 16, '#ff9bb0');
+        floatText(e.x + e.w/2, e.y - 10, '+' + fa(pts));
+        tone(200, 0.15, 'square');
+        vibrate(30);
+
+        if(killsThisLevel === 1) unlockAchievement('first_kill');
+        if(killsThisLevel >= 10) unlockAchievement('hunter');
+      } else if(player.inv <= 0 && !player.shield){
+        player.vx = (player.x < e.x ? -1 : 1) * 250;
+        player.vy = -300;
+        loseLife();
+      } else if(player.shield){
+        e.vx = (player.x < e.x ? 1 : -1) * 100;
+        burst(e.x + e.w/2, e.y + e.h/2, 8, '#5db3ff');
+        tone(660, 0.1, 'triangle');
+      }
+    }
+  }
+}
+
+// ============================================================
+// POWERUP PICKUP
+// ============================================================
+function updatePowerupPickups(){
+  const pBox = { x: player.x + 4, y: player.y + 4, w: player.w - 8, h: player.h - 8 };
+  const magnet = hasPower('magnet');
+
+  for(const o of world.bits){
+    if(o.got) continue;
+
+    if(magnet){
+      const dx = (player.x + 15) - o.x;
+      const dy = (player.y + 22) - o.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if(dist < 180 && dist > 0.01){
+        o.x += (dx / dist) * 220 * 0.016;
+        o.y += (dy / dist) * 220 * 0.016;
+      }
+    }
+
+    if(rectHit(pBox, { x: o.x - 6, y: o.y - 6, w: 12, h: 12 })){
+      o.got = true;
+      addCombo();
+      const pts = 10 * comboMult() * (hasPower('scorex2') ? 2 : 1);
+      score += pts;
+      burst(o.x, o.y, 5, '#a8eef1');
+    }
+  }
+
+  for(const p of world.powerups){
+    if(p.got) continue;
+    const pBox2 = { x: p.x, y: p.y + Math.sin(time * 2 + p.phase) * 4, w: p.w, h: p.h };
+    if(rectHit(pBox, pBox2)){
+      p.got = true;
+      addPowerup(p.type);
+      const def = POWERUP_TYPES[p.type];
+      burst(p.x + p.w/2, p.y + p.h/2, 20, def.color);
+      floatText(p.x + p.w/2, p.y - 10, def.label);
+      toast(def.icon + ' ' + def.label + ' فعال شد!', 2);
+      if(world.powerups.every(pp => pp.got)) unlockAchievement('collector');
+    }
+  }
+}
+
+// ============================================================
+// UPDATE
+// ============================================================
+function updateWorld(dt){
+  time += dt;
+  levelTime += dt;
+
+  $('timer').textContent = fmtTime(levelTime);
+
+  for(const p of world.platforms){
+    if(p.moving){
+      p.prevY = p.y;
+      p.y = p.base + Math.sin(time * 1.3 + p.phase) * p.amp;
+      p.dy = p.y - p.prevY;
+    }
+  }
+  if(player.platform && player.platform.moving) player.y += player.platform.dy;
+
+  physics(dt);
+  if(state !== 'playing') return;
+
+  updateEnemies(dt);
+  if(state !== 'playing') return;
+
+  updatePowerups(dt);
+  updatePowerupPickups();
+  updateTutorial();
+
+  const box = { x: player.x + 4, y: player.y + 4, w: player.w - 8, h: player.h - 8 };
+
+  if(combo > 0){
+    comboTimer -= dt;
+    if(comboTimer <= 0) resetCombo();
+  }
+
+  // Lights
+  for(const o of world.lights){
+    if(!o.got && rectHit(box, {
+      x: o.x - 12, y: o.y - 12 + Math.sin(time * 3 + o.phase) * 4, w: 24, h: 24
+    })){
+      o.got = true;
+      addCombo();
+      const pts = 100 * comboMult() * (hasPower('scorex2') ? 2 : 1);
+      score += pts;
+      burst(o.x, o.y, 20, world.cfg.accent);
+      floatText(o.x, o.y - 20, 'چراغ +' + fa(pts));
+      tone(740, 0.12);
+      vibrate(15);
+      setHUD();
+      if(world.lights.every(a => a.got)) toast('همه چراغ‌ها پیدا شدند؛ راه باز شد!', 2.5);
+    }
+  }
+
+  // Memories
+  for(const o of world.memories){
+    if(!o.got && rectHit(box, { x: o.x - 13, y: o.y - 22, w: 26, h: 38 })){
+      o.got = true;
+      addCombo();
+      const pts = 180 * comboMult() * (hasPower('scorex2') ? 2 : 1);
+      score += pts;
+      burst(o.x, o.y, 16, '#ffc1d3');
+      floatText(o.x, o.y - 20, o.label);
+      toast('📜 خاطره پیدا شد: ' + o.label, 2.5);
+      tone(880, 0.18);
+      vibrate(20);
+      setHUD();
+    }
+  }
+
+  // Checkpoints
+  for(const c of world.checkpoints){
+    if(!c.active && Math.abs(player.x - c.x) < 24){
+      c.active = true;
+      player.cpX = c.x;
+      player.cpY = world.ground - player.h;
+      burst(c.x, c.y, 14);
+      toast('فانوس ذخیره فعال شد');
+      tone(610, 0.14);
+    }
+  }
+
+  // Camera
+  cam.x += (Math.max(0, Math.min(world.length - W, player.x - W * 0.38)) - cam.x) * Math.min(1, dt * 5);
+  cam.y += (Math.min(0, player.y - H * 0.58) - cam.y) * Math.min(1, dt * 3);
+  cam.y = Math.max(-70, Math.min(0, cam.y));
+
+  // Particles
+  for(const p of particlePool){
+    if(!p.active) continue;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 180 * dt;
+    p.life -= dt;
+    if(p.life <= 0) p.active = false;
+  }
+
+  for(let i = texts.length - 1; i >= 0; i--){
+    texts[i].y -= 25 * dt;
+    texts[i].life -= dt;
+    if(texts[i].life <= 0) texts.splice(i, 1);
+  }
+
+  if(toastLeft > 0 && (toastLeft -= dt) <= 0){
+    $('toast').classList.remove('show');
+  }
+
+  shake = Math.max(0, shake - dt * 18);
+
+  if(state === 'playing' && player.x + player.w >= world.goal) goal();
+
+  keys.jumpTap = false;
+  keys.dashTap = false;
+}
+
+// ============================================================
+// DEATH
+// ============================================================
+function loseLife(){
+  if(player.inv > 0 || player.shield) return;
+
+  player.lives--;
+  player.damageTaken++;
+  player.inv = 1.5;
+  shake = 9;
+  resetCombo();
+  burst(player.x, player.y, 20, '#ff9bb0');
+  setHUD();
+  vibrate(60);
+
+  if(player.lives <= 0){
+    state = 'dead';
+    keys.left = keys.right = keys.jump = keys.dash = false;
+    kbd.left = kbd.right = kbd.jump = kbd.dash = false;
+    pad.left = pad.right = pad.jump = pad.dash = false;
+
+    screen(
+      'دوباره تلاش کن',
+      'چراغ‌ها هنوز منتظرند. از آخرین فانوس ذخیره ادامه بده.',
+      'ادامه از فانوس',
+      () => {
+        player.lives = getDiff().lives;
+        player.damageTaken++;
+        respawn();
+        state = 'playing';
+        hideOverlay();
+        runAgain();
+      },
+      'منوی اصلی',
+      menu
+    );
+    return;
+  }
+
+  respawn();
+  toast('از آخرین فانوس ادامه می‌دهی');
+}
+
+function respawn(){
+  player.x = player.cpX;
+  player.y = player.cpY;
+  player.vx = player.vy = 0;
+  player.inv = 1.4;
+  player.ground = false;
+  player.jumps = 0;
+  player.squash = 0;
+  player.platform = null;
+}
+
+// ============================================================
+// GOAL + STORY
+// ============================================================
+function calculateStars(lvlIdx, time, damageTaken, allMemories, allLights){
+  let stars = 1;
+  if(allMemories && allLights) stars++;
+  const target = maps[lvlIdx].targetTime;
+  if(damageTaken === 0 && time < target) stars++;
+  return stars;
+}
+
+function saveProgress(stars){
+  const lvl = level;
+  if(!Save.data.bestScores[lvl] || score > Save.data.bestScores[lvl]) Save.data.bestScores[lvl] = score;
+  if(!Save.data.bestTimes[lvl] || levelTime < Save.data.bestTimes[lvl]) Save.data.bestTimes[lvl] = levelTime;
+  Save.data.completedLevels[lvl] = true;
+  if(!Save.data.starRatings[lvl] || stars > Save.data.starRatings[lvl]) Save.data.starRatings[lvl] = stars;
+  if(lvl + 1 < maps.length && Save.data.unlockedLevels < lvl + 2) Save.data.unlockedLevels = lvl + 2;
+  Save.save();
+
+  // Achievements
+  unlockAchievement('first_light');
+  if(player.damageTaken === 0) unlockAchievement('no_scratch');
+  if(world.memories.every(m => m.got)) unlockAchievement('all_memories');
+  if(levelTime < 60) unlockAchievement('speed_demon');
+  if(score >= 1000) unlockAchievement('score_1000');
+  if(Object.keys(Save.data.completedLevels).length >= maps.length) unlockAchievement('legend');
+  if(stars === 3){
+    unlockAchievement('perfectionist');
+    if(player.damageTaken === 0) unlockAchievement('untouchable');
+  }
+  const star3Count = Object.values(Save.data.starRatings).filter(s => s === 3).length;
+  if(star3Count >= 5) unlockAchievement('star_master');
+}
+
+function goal(){
+  if(state !== 'playing') return;
+
+  if(!world.lights.every(o => o.got)){
+    player.x = world.goal - player.w - 8;
+    toast('برای باز شدن راه، ' + fa(10 - world.lights.filter(o => o.got).length) + ' چراغ دیگر پیدا کن');
+    return;
+  }
+
+  const cfg = maps[level];
+  const allMemories = world.memories.every(m => m.got);
+  const allLights = world.lights.every(l => l.got);
+  const stars = calculateStars(level, levelTime, player.damageTaken, allMemories, allLights);
+
+  saveProgress(stars);
+  vibrate([20, 40, 20]);
+
+  // Final level: grandmother's house
+  if(level === maps.length - 1){
+    state = 'transition';
+    startDialogue(DIALOGUES.grandmaOutside, () => {
+      enterHouse();
+    });
+    return;
+  }
+
+  // Shop dialogue if level has item
+  if(cfg.item && cfg.dialogue){
+    state = 'transition';
+    startDialogue(DIALOGUES[cfg.dialogue], () => {
+      collectItem(cfg.item);
+      toast('🎒 ' + ITEMS[cfg.item].name + ' به کیف اضافه شد!', 2.5);
+      showTransition(stars);
+    });
+  } else if(cfg.dialogue){
+    state = 'transition';
+    startDialogue(DIALOGUES[cfg.dialogue], () => {
+      showTransition(stars);
+    });
+  } else {
+    showTransition(stars);
+  }
+}
+
+function showTransition(stars){
+  state = 'transition';
+  const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  const nextCfg = maps[level + 1];
+
+  screen(
+    'راه ادامه دارد...',
+    starStr + '<br>' +
+    maps[level].name + ' را پشت سر گذاشتی.<br>' +
+    '⏱ زمان: ' + fmtTime(levelTime) + ' &nbsp;·&nbsp; 🏆 امتیاز: ' + fa(score) + '<br>' +
+    'مقصد بعدی: ' + nextCfg.name + ' ' + nextCfg.icon,
+    'ورود به ' + nextCfg.name,
+    () => {
+      load(level + 1);
+      state = 'playing';
+      hideOverlay();
+      runAgain();
+    },
+    'منوی اصلی',
+    menu
+  );
+}
+
+function runAgain(){
+  last = performance.now();
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(loop);
+}
+
+// ============================================================
+// HOUSE SCENE (finale)
+// ============================================================
+function enterHouse(){
+  state = 'house';
+  hideOverlay();
+  $('hud').classList.remove('active');
+  cancelAnimationFrame(raf);
+  cancelAnimationFrame(idleRaf);
+
+  // Populate items on korsi
+  const itemsEl = $('houseItems');
+  const collected = Object.keys(Save.data.itemsCollected).filter(id => Save.data.itemsCollected[id]);
+  itemsEl.innerHTML = collected.map(id => '<span>' + ITEMS[id].icon + '</span>').join('');
+  if(collected.length === 0) itemsEl.innerHTML = '<span>🍉</span><span>🔴</span><span>🥜</span>';
+
+  $('houseScene').classList.remove('hidden');
+
+  // Play house dialogues in sequence
+  playHouseDialogues([
+    DIALOGUES.house1,
+    DIALOGUES.house2,
+    DIALOGUES.house3,
+    DIALOGUES.house4,
+    DIALOGUES.house5
+  ]);
+}
+
+function playHouseDialogues(scenes){
+  if(scenes.length === 0){
+    showCredits();
+    return;
+  }
+  const [first, ...rest] = scenes;
+  startDialogue(first, () => {
+    playHouseDialogues(rest);
+  });
+}
+
+function showCredits(){
+  state = 'credits';
+  $('houseScene').classList.add('hidden');
+
+  Save.data.storyCompleted = true;
+  Save.save();
+  unlockAchievement('story_complete');
+  unlockAchievement('legend');
+
+  const completed = Object.keys(Save.data.completedLevels).length;
+  const totalScore = Object.values(Save.data.bestScores).reduce((a, b) => a + b, 0);
+  const totalTime = Object.values(Save.data.bestTimes).reduce((a, b) => a + b, 0);
+  const starCount = Object.values(Save.data.starRatings).reduce((a, b) => a + b, 0);
+
+  rawPanel(`
+    <div class="credits-panel">
+      <div class="hero">🌙</div>
+      <h1>یلدا مبارک!</h1>
+      <p class="desc">
+        آرشیا همه چیز را برای شب یلدا خرید و به خانه‌ی مادربزرگ رسید.<br>
+        خانواده دور کرسی جمع شدند، انار و هندوانه خوردند،<br>
+        قصه‌ها شنیدند و شب یلدای به‌یادماندنی ساختند.
+      </p>
+      <div style="margin:16px 0">
+        <div class="credit-line"><b>🏆 مجموع امتیاز:</b> ${fa(totalScore)}</div>
+        <div class="credit-line"><b>⏱ مجموع زمان:</b> ${fmtTime(totalTime)}</div>
+        <div class="credit-line"><b>⭐ ستاره‌ها:</b> ${fa(starCount)} از ${fa(maps.length * 3)}</div>
+        <div class="credit-line"><b>🏅 دستاوردها:</b> ${fa(Object.keys(Save.data.achievements).length)} از ${fa(ACHIEVEMENTS.length)}</div>
+        <div class="credit-line"><b>🎒 آیتم‌های جمع‌شده:</b> ${fa(Object.keys(Save.data.itemsCollected).length)} از ${fa(Object.keys(ITEMS).length)}</div>
+      </div>
+      <div class="credit-line" style="margin-top:20px">
+        <b>ساخته‌شده با ❤️ برای شب یلدا</b><br>
+        «یلدا؛ بلندترین شب سال، کنار گرمای خانواده»
+      </div>
+      <div class="actions">
+        <button class="primary" id="again">شروع دوباره</button>
+        <button class="secondary" id="back">منوی اصلی</button>
+      </div>
+    </div>
+  `);
+
+  $('again').onclick = () => {
+    // Reset progress but keep achievements
+    Save.data.unlockedLevels = 1;
+    Save.data.completedLevels = {};
+    Save.data.starRatings = {};
+    Save.data.itemsCollected = {};
+    Save.data.storyCompleted = false;
+    Save.save();
+    menu();
+  };
+  $('back').onclick = menu;
+}
+
+// ============================================================
+// BACKGROUND DECOR — THE BIG FIX!
+// All decorative elements are now in background layers with parallax
+// ============================================================
+function drawThemeBgFar(){
+  const style = world.cfg.style;
+  const off = cam.x * 0.08;
+
+  if(style === 'forest'){
+    // Distant tall trees
+    for(let i = 0; i < 18; i++){
+      const x = ((i * 240 - off) % (W + 500) + W + 500) % (W + 500) - 250;
+      const h = 180 + (i % 3) * 60;
+      ctx.fillStyle = 'rgba(18, 42, 32, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(x, H - 70);
+      ctx.lineTo(x + 45, H - 70 - h);
+      ctx.lineTo(x + 90, H - 70);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if(style === 'city' || style === 'castle'){
+    // Distant building silhouettes
+    for(let i = 0; i < 20; i++){
+      const x = ((i * 170 - off) % (W + 300) + W + 300) % (W + 300) - 150;
+      const h = 100 + (i % 4) * 55;
+      ctx.fillStyle = 'rgba(30, 22, 45, 0.4)';
+      ctx.fillRect(x, H - 70 - h, 110, h);
+      // Tiny windows
+      ctx.fillStyle = 'rgba(255, 210, 130, 0.25)';
+      for(let wy = 0; wy < h - 30; wy += 28){
+        ctx.fillRect(x + 18, H - 70 - h + 14 + wy, 7, 10);
+        ctx.fillRect(x + 48, H - 70 - h + 14 + wy, 7, 10);
+        ctx.fillRect(x + 78, H - 70 - h + 14 + wy, 7, 10);
+      }
+    }
+  } else if(style === 'snow'){
+    // Distant snowy peaks
+    for(let i = 0; i < 12; i++){
+      const x = ((i * 280 - off) % (W + 500) + W + 500) % (W + 500) - 250;
+      const h = 200 + (i % 3) * 70;
+      ctx.fillStyle = 'rgba(180, 210, 230, 0.3)';
+      ctx.beginPath();
+      ctx.moveTo(x, H - 60);
+      ctx.lineTo(x + 100, H - 60 - h);
+      ctx.lineTo(x + 200, H - 60);
+      ctx.closePath();
+      ctx.fill();
+      // Snow cap
+      ctx.fillStyle = 'rgba(240, 250, 255, 0.4)';
+      ctx.beginPath();
+      ctx.moveTo(x + 100, H - 60 - h);
+      ctx.lineTo(x + 80, H - 60 - h + 50);
+      ctx.lineTo(x + 100, H - 60 - h + 40);
+      ctx.lineTo(x + 120, H - 60 - h + 50);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if(style === 'water'){
+    // Distant islands/reeds
+    for(let i = 0; i < 15; i++){
+      const x = ((i * 200 - off) % (W + 400) + W + 400) % (W + 400) - 200;
+      const h = 40 + (i % 3) * 30;
+      ctx.fillStyle = 'rgba(30, 60, 80, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(x, H - 50);
+      ctx.quadraticCurveTo(x + 30, H - 50 - h, x + 60, H - 50);
+      ctx.fill();
+      // Reed lines
+      ctx.strokeStyle = 'rgba(100, 140, 160, 0.3)';
+      ctx.lineWidth = 2;
+      for(let j = 0; j < 4; j++){
+        const rx = x + 10 + j * 12;
+        const rh = 30 + (j % 2) * 20;
+        ctx.beginPath();
+        ctx.moveTo(rx, H - 50);
+        ctx.lineTo(rx + 2, H - 50 - rh);
+        ctx.stroke();
+      }
+    }
+  } else if(style === 'garden'){
+    // Distant flower silhouettes
+    for(let i = 0; i < 30; i++){
+      const x = ((i * 130 - off) % (W + 300) + W + 300) % (W + 300) - 150;
+      const h = 40 + (i % 3) * 20;
+      ctx.fillStyle = 'rgba(120, 60, 90, 0.25)';
+      ctx.beginPath();
+      ctx.arc(x, H - 60 - h, 10, 0, 7);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(100, 140, 90, 0.3)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, H - 60);
+      ctx.lineTo(x, H - 60 - h);
+      ctx.stroke();
+    }
+  } else if(style === 'cloud'){
+    // Distant floating islands
+    for(let i = 0; i < 12; i++){
+      const x = ((i * 250 - off) % (W + 400) + W + 400) % (W + 400) - 200;
+      const y = 80 + (i % 3) * 60;
+      ctx.fillStyle = 'rgba(140, 160, 200, 0.3)';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 60, 12, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(200, 220, 250, 0.25)';
+      ctx.beginPath();
+      ctx.arc(x - 20, y - 15, 25, 0, 7);
+      ctx.arc(x + 20, y - 15, 28, 0, 7);
+      ctx.fill();
+    }
+  } else if(style === 'cave'){
+    // Distant stalactites (top)
+    for(let i = 0; i < 20; i++){
+      const x = ((i * 160 - off) % (W + 400) + W + 400) % (W + 400) - 200;
+      const h = 80 + (i % 3) * 40;
+      ctx.fillStyle = 'rgba(40, 70, 90, 0.4)';
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + 25, h);
+      ctx.lineTo(x + 50, 0);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Distant crystals (glow)
+    for(let i = 0; i < 10; i++){
+      const x = ((i * 320 - off) % (W + 500) + W + 500) % (W + 500) - 250;
+      const y = H - 130 - (i % 3) * 40;
+      ctx.save();
+      ctx.globalAlpha = 0.3 + Math.sin(time * 1.5 + i) * 0.15;
+      ctx.fillStyle = '#78d8d0';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 15, y - 30);
+      ctx.lineTo(x + 30, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+function drawThemeBgMid(){
+  const style = world.cfg.style;
+  const off = cam.x * 0.16;
+
+  if(style === 'forest'){
+    // Mid-layer tree trunks
+    for(let i = 0; i < 14; i++){
+      const x = ((i * 200 - off) % (W + 400) + W + 400) % (W + 400) - 200;
+      const h = 140 + (i % 3) * 40;
+      ctx.fillStyle = 'rgba(20, 38, 28, 0.45)';
+      ctx.fillRect(x + 15, H - 80 - h, 12, h);
+      // Leaves
+      ctx.beginPath();
+      ctx.arc(x + 20, H - 80 - h, 35, 0, 7);
+      ctx.fill();
+    }
+  } else if(style === 'city' || style === 'castle'){
+    // Mid-layer rooftops
+    for(let i = 0; i < 16; i++){
+      const x = ((i * 190 - off) % (W + 300) + W + 300) % (W + 300) - 150;
+      const h = 60 + (i % 3) * 30;
+      ctx.fillStyle = 'rgba(20, 14, 35, 0.55)';
+      ctx.fillRect(x, H - 80 - h, 130, h);
+      // Roof lines
+      ctx.fillStyle = 'rgba(40, 30, 60, 0.5)';
+      ctx.fillRect(x - 8, H - 80 - h - 10, 146, 10);
+    }
+  } else if(style === 'snow'){
+    // Mid-layer pine trees
+    for(let i = 0; i < 14; i++){
+      const x = ((i * 200 - off) % (W + 400) + W + 400) % (W + 400) - 200;
+      const h = 100 + (i % 3) * 50;
+      ctx.fillStyle = 'rgba(40, 80, 70, 0.4)';
+      ctx.beginPath();
+      ctx.moveTo(x + 25, H - 60 - h);
+      ctx.lineTo(x + 60, H - 60);
+      ctx.lineTo(x - 10, H - 60);
+      ctx.closePath();
+      ctx.fill();
+      // Snow cap
+      ctx.fillStyle = 'rgba(240, 250, 255, 0.5)';
+      ctx.beginPath();
+      ctx.moveTo(x + 25, H - 60 - h);
+      ctx.lineTo(x + 40, H - 60 - h + 30);
+      ctx.lineTo(x + 25, H - 60 - h + 20);
+      ctx.lineTo(x + 10, H - 60 - h + 30);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if(style === 'water'){
+    // Water waves
+    for(let i = 0; i < 3; i++){
+      const y = H - 50 + i * 15;
+      ctx.strokeStyle = 'rgba(160, 220, 240, 0.15)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for(let x = 0; x <= W; x += 20){
+        const wy = y + Math.sin((x + off * 2) * 0.02 + time * 0.5) * 3;
+        if(x === 0) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+    }
+  } else if(style === 'garden'){
+    // Mid-layer flower buds
+    for(let i = 0; i < 24; i++){
+      const x = ((i * 160 - off) % (W + 400) + W + 400) % (W + 400) - 200;
+      const h = 60 + (i % 3) * 30;
+      ctx.strokeStyle = 'rgba(100, 140, 90, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, H - 70);
+      ctx.lineTo(x, H - 70 - h);
+      ctx.stroke();
+      ctx.fillStyle = i % 2 ? 'rgba(240, 170, 190, 0.4)' : 'rgba(240, 210, 130, 0.4)';
+      ctx.beginPath();
+      ctx.arc(x, H - 70 - h, 8, 0, 7);
+      ctx.fill();
+    }
+  } else if(style === 'cave'){
+    // Mid-layer cave walls
+    for(let i = 0; i < 8; i++){
+      const x = ((i * 350 - off) % (W + 700) + W + 700) % (W + 700) - 350;
+      ctx.fillStyle = 'rgba(30, 55, 75, 0.5)';
+      ctx.beginPath();
+      ctx.moveTo(x, H - 60);
+      ctx.quadraticCurveTo(x + 80, H - 200, x + 150, H - 60);
+      ctx.fill();
+    }
+  } else if(style === 'cloud'){
+    // Mid-layer clouds
+    for(let i = 0; i < 10; i++){
+      const x = ((i * 280 - off) % (W + 500) + W + 500) % (W + 500) - 250;
+      const y = H - 100 - (i % 3) * 40;
+      ctx.fillStyle = 'rgba(220, 230, 250, 0.25)';
+      ctx.beginPath();
+      ctx.arc(x, y, 40, 0, 7);
+      ctx.arc(x + 30, y - 15, 45, 0, 7);
+      ctx.arc(x + 60, y, 40, 0, 7);
+      ctx.fill();
+    }
+  }
+}
+
+// ============================================================
+// RENDERING
+// ============================================================
+function drawCloud(x, y, s){
+  ctx.globalAlpha = 0.12;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(x, y, 18 * s, 0, 7);
+  ctx.arc(x + 23 * s, y - 9 * s, 24 * s, 0, 7);
+  ctx.arc(x + 48 * s, y, 19 * s, 0, 7);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+function background(){
+  const c = world.cfg;
+  const key = c.sky[0] + c.sky[1] + W + H;
+  if(bgGradKey !== key){
+    bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, c.sky[0]);
+    bgGrad.addColorStop(1, c.sky[1]);
+    bgGradKey = key;
+  }
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Moon
+  ctx.save();
+  if(Save.data.settings.quality !== 'low'){
+    ctx.shadowColor = '#fff0c0';
+    ctx.shadowBlur = 24;
+  }
+  ctx.fillStyle = '#fff0cf';
+  ctx.beginPath();
+  ctx.arc(W * 0.8, H * 0.18, 30, 0, 7);
+  ctx.fill();
+  ctx.restore();
+
+  // Stars
+  for(let i = 0; i < 95; i++){
+    const x = (i * 193 - cam.x * 0.05 % W + W) % W;
+    const y = (i * 83) % (H * 0.72);
+    ctx.globalAlpha = 0.3 + 0.4 * Math.sin(time + i);
+    ctx.fillStyle = '#fff5dc';
+    ctx.fillRect(x, y, 1.5, 1.5);
+  }
+  ctx.globalAlpha = 1;
+
+  // Clouds
+  for(let i = 0; i < 8; i++){
+    const x = ((i * 245 - cam.x * 0.15) % (W + 150) + W + 150) % (W + 150) - 60;
+    drawCloud(x, 65 + (i * 49) % 150, 0.8 + (i % 3) * 0.2);
+  }
+
+  // Far mountains
+  ctx.fillStyle = c.style === 'snow' ? '#d1e2eb' : '#292b49';
+  ctx.beginPath();
+  ctx.moveTo(0, H - 80);
+  for(let x = 0; x <= W + 50; x += 50){
+    ctx.lineTo(x, H - 145 - Math.sin(x * 0.01 + cam.x * 0.002) * 40 - Math.sin(x * 0.022) * 19);
+  }
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.fill();
+
+  // NEW: theme-specific background decor (far layer)
+  drawThemeBgFar();
+
+  // Near mountains
+  if(Save.data.settings.quality !== 'low'){
+    ctx.fillStyle = c.style === 'snow' ? '#a8c4d4' : '#1f2138';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    const off3 = cam.x * 0.35;
+    for(let x = -off3 % 200 - 200; x <= W + 200; x += 100){
+      const rx = x + off3;
+      ctx.lineTo(rx, H - 110 - Math.sin(rx * 0.02) * 35);
+    }
+    ctx.lineTo(W, H);
+    ctx.fill();
+  }
+
+  // NEW: theme-specific background decor (mid layer)
+  drawThemeBgMid();
+}
+
+function drawWorld(){
+  ctx.save();
+  ctx.translate(-cam.x, -cam.y);
+
+  const c = world.cfg;
+  const useShadows = Save.data.settings.quality !== 'low';
+
+  // Platforms
+  for(const p of world.platforms){
+    ctx.fillStyle = p.type === 'ground' ? c.ground : p.type === 'bonus' ? '#73748d' : c.plat;
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+
+    ctx.fillStyle = p.type === 'ground' ? c.top : '#c0d0d5';
+    ctx.globalAlpha = 0.85;
+    ctx.fillRect(p.x, p.y, p.w, 4);
+    ctx.globalAlpha = 1;
+
+    if(p.type === 'ground'){
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = '#fff';
+      for(let x = p.x + 12; x < p.x + p.w - 5; x += 43) ctx.fillRect(x, p.y + 23, 13, 2);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // Enemies
+  for(const e of world.enemies){
+    if(!e.alive && e.squash <= 0) continue;
+
+    if(!e.alive && e.squash > 0){
+      ctx.globalAlpha = Math.max(0, e.squash);
+      ctx.fillStyle = '#c94d6e';
+      ctx.beginPath();
+      ctx.ellipse(e.x + e.w/2, e.y + e.h, e.w * 0.8, 6, 0, 0, 7);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      continue;
+    }
+
+    const bob = Math.sin(e.phase) * 2;
+    ctx.save();
+    ctx.translate(e.x + e.w/2, e.y + e.h/2 + bob);
+
+    ctx.fillStyle = '#c94d6e';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14, 11, 0, 0, 7);
+    ctx.fill();
+
+    ctx.fillStyle = '#e66b8a';
+    ctx.beginPath();
+    ctx.ellipse(-3, -3, 6, 4, 0, 0, 7);
+    ctx.fill();
+
+    const look = e.vx > 0 ? 2 : -2;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(look - 3, -2, 2.5, 0, 7);
+    ctx.arc(look + 3, -2, 2.5, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = '#2a1e2e';
+    ctx.beginPath();
+    ctx.arc(look - 2.5, -2, 1.2, 0, 7);
+    ctx.arc(look + 3.5, -2, 1.2, 0, 7);
+    ctx.fill();
+
+    ctx.strokeStyle = '#2a1e2e';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-6, -7); ctx.lineTo(-1, -5);
+    ctx.moveTo(6, -7); ctx.lineTo(1, -5);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // Powerups
+  for(const p of world.powerups){
+    if(p.got) continue;
+    const def = POWERUP_TYPES[p.type];
+    const bob = Math.sin(time * 2 + p.phase) * 4;
+
+    ctx.save();
+    ctx.translate(p.x + p.w/2, p.y + p.h/2 + bob);
+    if(useShadows){
+      ctx.shadowColor = def.color;
+      ctx.shadowBlur = 15;
+    }
+    ctx.fillStyle = def.color + '33';
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, 7);
+    ctx.fill();
+
+    ctx.fillStyle = def.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, 7);
+    ctx.fill();
+
+    ctx.font = '16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#000';
+    ctx.fillText(def.icon, 0, 1);
+    ctx.restore();
+  }
+
+  // Lights
+  for(const o of world.lights){
+    if(o.got) continue;
+    const y = o.y + Math.sin(time * 3 + o.phase) * 5;
+    ctx.save();
+    if(useShadows){ ctx.shadowColor = c.accent; ctx.shadowBlur = 14; }
+    ctx.fillStyle = o.phase % 2 ? '#ffe3a2' : '#bdeef0';
+    ctx.beginPath();
+    ctx.arc(o.x, y, 9, 0, 7);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Bits
+  for(const o of world.bits){
+    if(o.got) continue;
+    ctx.save();
+    ctx.translate(o.x, o.y + Math.sin(time * 4 + o.phase) * 3);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#a8e8ed';
+    ctx.fillRect(-3, -3, 6, 6);
+    ctx.restore();
+  }
+
+  // Memories
+  for(const o of world.memories){
+    if(o.got) continue;
+    ctx.font = '22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('📜', o.x, o.y);
+  }
+
+  // Springs
+  for(const s of world.springs){
+    ctx.fillStyle = '#82d9b2';
+    ctx.fillRect(s.x, s.y, s.w, s.h);
+    ctx.strokeStyle = '#e3fff1';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(s.x + 3, s.y + 9);
+    ctx.lineTo(s.x + 10, s.y + 1);
+    ctx.lineTo(s.x + 17, s.y + 9);
+    ctx.lineTo(s.x + 25, s.y + 1);
+    ctx.stroke();
+  }
+
+  // Checkpoints
+  for(const cp of world.checkpoints){
+    ctx.fillStyle = '#96634d';
+    ctx.fillRect(cp.x, cp.y, 8, 42);
+    ctx.save();
+    if(useShadows){ ctx.shadowColor = '#ffdc8c'; ctx.shadowBlur = cp.active ? 20 : 8; }
+    ctx.fillStyle = cp.active ? '#fff0b0' : '#d5a36d';
+    ctx.beginPath();
+    ctx.arc(cp.x + 4, cp.y - 8, 9, 0, 7);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Goal — SHOP if level has item, else gate
+  const active = world.lights.every(o => o.got);
+  const gx = world.goal;
+  const cfg = world.cfg;
+
+  if(cfg.item){
+    // Draw shop stall
+    const shopColors = { hendoone:'#4a8a4a', anar:'#c04a5a', ajil:'#b0863a', shirini:'#d06a8a', sham:'#e0a84a', hedie:'#7a5aa8' };
+    const sc = shopColors[cfg.item] || '#7a5aa8';
+    ctx.save();
+
+    // Glow when active
+    if(useShadows && active){
+      ctx.shadowColor = '#ffe0a1';
+      ctx.shadowBlur = 25;
+    }
+
+    // Stall body
+    ctx.fillStyle = '#4a3020';
+    ctx.fillRect(gx - 40, world.ground - 100, 80, 100);
+
+    // Awning
+    ctx.fillStyle = active ? sc : '#6a5a4a';
+    ctx.beginPath();
+    ctx.moveTo(gx - 50, world.ground - 100);
+    ctx.lineTo(gx - 40, world.ground - 140);
+    ctx.lineTo(gx + 40, world.ground - 140);
+    ctx.lineTo(gx + 50, world.ground - 100);
+    ctx.closePath();
+    ctx.fill();
+
+    // Stripes
+    ctx.fillStyle = 'rgba(255,255,255,.25)';
+    for(let s = 0; s < 5; s++){
+      const sx = gx - 36 + s * 16;
+      ctx.fillRect(sx, world.ground - 138, 6, 36);
+    }
+
+    // Counter
+    ctx.fillStyle = '#3a2010';
+    ctx.fillRect(gx - 42, world.ground - 40, 84, 40);
+
+    // Item icon floating
+    ctx.shadowBlur = 0;
+    const bob = Math.sin(time * 2.5) * 5;
+    ctx.font = '30px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(ITEMS[cfg.item].icon, gx, world.ground - 160 + bob);
+
+    // Sign
+    ctx.fillStyle = active ? '#fff0b0' : '#a0a0b0';
+    ctx.font = 'bold 11px Vazirmatn';
+    ctx.fillText(cfg.shopName || 'مغازه', gx, world.ground - 145);
+
+    ctx.restore();
+  } else {
+    // Regular gate
+    ctx.save();
+    ctx.strokeStyle = active ? '#ffe0a1' : '#8990a4';
+    ctx.lineWidth = 7;
+    if(useShadows && active){ ctx.shadowColor = '#ffe0a1'; ctx.shadowBlur = 20; }
+    ctx.beginPath();
+    ctx.moveTo(gx, world.ground);
+    ctx.lineTo(gx, world.ground - 85);
+    ctx.quadraticCurveTo(gx + 43, world.ground - 145, gx + 86, world.ground - 85);
+    ctx.lineTo(gx + 86, world.ground);
+    ctx.stroke();
+    ctx.fillStyle = active ? '#fff0b0' : '#b9a8b8';
+    ctx.font = '25px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(active ? '✦' : '◇', gx + 43, world.ground - 90);
+    ctx.restore();
+  }
+
+  // NO decor here! All decorative elements are in background layers.
+
+  ctx.restore();
+}
+
+function playerDraw(){
+  if(player.inv > 0 && Math.floor(time * 13) % 2 === 0) return;
+
+  const x = player.x - cam.x;
+  const y = player.y - cam.y;
+  const swing = player.ground ? Math.sin(player.anim) * 4 : 0;
+  const sy = 1 - player.squash * 0.5;
+  const sx = 1 + player.squash * 0.4;
+
+  ctx.save();
+  ctx.translate(x + 15, y + 44 - 22 * sy);
+  ctx.scale(player.face * sx, sy);
+
+  if(player.shield){
+    ctx.save();
+    const pulse = 0.5 + Math.sin(time * 6) * 0.3;
+    ctx.globalAlpha = pulse;
+    ctx.strokeStyle = '#5db3ff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, -10, 32, 0, 7);
+    ctx.stroke();
+    ctx.globalAlpha = pulse * 0.4;
+    ctx.fillStyle = '#5db3ff';
+    ctx.beginPath();
+    ctx.arc(0, -10, 32, 0, 7);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if(player.gliding){
+    ctx.save();
+    ctx.globalAlpha = 0.3;
+    ctx.fillStyle = '#bceeff';
+    ctx.beginPath();
+    ctx.ellipse(0, -5, 24, 30, 0, 0, 7);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.beginPath();
+  ctx.ellipse(0, 26, 16, 4, 0, 0, 7);
+  ctx.fill();
+
+  ctx.strokeStyle = '#39243a';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-7, 12);
+  ctx.lineTo(-8 + swing, 22);
+  ctx.moveTo(7, 12);
+  ctx.lineTo(8 - swing, 22);
+  ctx.stroke();
+
+  ctx.fillStyle = '#b94f67';
+  round(-13, -5, 26, 23, 7);
+  ctx.fill();
+
+  ctx.strokeStyle = '#f4c66e';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(-10, -2);
+  ctx.quadraticCurveTo(8, 4, 10, 13);
+  ctx.stroke();
+
+  ctx.fillStyle = '#efc49e';
+  ctx.beginPath();
+  ctx.arc(0, -15, 14, 0, 7);
+  ctx.fill();
+
+  ctx.fillStyle = '#39263c';
+  ctx.beginPath();
+  ctx.arc(-1, -23, 14, Math.PI, 7);
+  ctx.fill();
+
+  ctx.fillStyle = '#35243a';
+  ctx.beginPath();
+  ctx.arc(6, -15, 2, 0, 7);
+  ctx.fill();
+
+  ctx.fillStyle = '#d64d61';
+  ctx.beginPath();
+  ctx.moveTo(-14, -24);
+  ctx.lineTo(0, -41);
+  ctx.lineTo(14, -24);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#fff1d9';
+  ctx.beginPath();
+  ctx.arc(0, -41, 4, 0, 7);
+  ctx.fill();
+
+  if(player.dash > 0){
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = '#ffe2a0';
+    ctx.beginPath();
+    ctx.ellipse(-22, 0, 30, 16, 0, 0, 7);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function weather(){
+  const style = world.cfg.style;
+  if(style === 'snow' || style === 'water' || style === 'cloud' || style === 'cave'){
+    for(let i = 0; i < 28; i++){
+      const x = (i * 131 + time * (style === 'snow' ? 15 : 5)) % W;
+      const y = (i * 79 + time * (style === 'snow' ? 62 : 15)) % H;
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = style === 'snow' ? '#fff' : '#c8f5ff';
+      ctx.beginPath();
+      ctx.arc(x, y, style === 'snow' ? 1.5 : 1, 0, 7);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  } else if(style === 'city' || style === 'castle'){
+    for(let i = 0; i < 18; i++){
+      const x = (i * 97 + time * 7) % W;
+      const y = (i * 61 + time * 19) % H;
+      ctx.fillStyle = '#ffdda0';
+      ctx.globalAlpha = 0.4;
+      ctx.fillRect(x, y, 2, 4);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawEffects(){
+  for(const p of particlePool){
+    if(!p.active) continue;
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x - cam.x, p.y - cam.y, p.size, 0, 7);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  for(const t of texts){
+    ctx.globalAlpha = Math.min(1, t.life);
+    ctx.font = 'bold 13px Vazirmatn';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff0bd';
+    ctx.fillText(t.s, t.x - cam.x, t.y - cam.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawVignette(){
+  if(Save.data.settings.quality === 'low') return;
+
+  const key = W + ',' + H;
+  if(vignetteKey !== key){
+    vignetteGrad = ctx.createRadialGradient(
+      W/2, H/2, Math.min(W, H) * 0.35,
+      W/2, H/2, Math.max(W, H) * 0.75
+    );
+    vignetteGrad.addColorStop(0, 'transparent');
+    vignetteGrad.addColorStop(1, 'rgba(0,0,0,.35)');
+    vignetteKey = key;
+  }
+  ctx.fillStyle = vignetteGrad;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawMinimap(){
+  if(!Save.data.settings.showMinimap) return;
+
+  const mapW = Math.min(180, W * 0.22);
+  const mapH = 6;
+  const padding = 7;
+  const mx = W - mapW - padding - 20;
+  const my = H - 14 - mapH - padding * 2 - 10;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(17,25,47,.85)';
+  round(mx - padding, my - padding, mapW + padding * 2, mapH + padding * 2, 6);
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255,255,255,.1)';
+  ctx.fillRect(mx, my, mapW, mapH);
+
+  const progress = Math.min(1, player.x / world.length);
+  ctx.fillStyle = 'rgba(255,220,155,.3)';
+  ctx.fillRect(mx, my, mapW * progress, mapH);
+
+  for(const o of world.lights){
+    if(o.got) continue;
+    const lx = mx + (o.x / world.length) * mapW;
+    ctx.fillStyle = world.cfg.accent;
+    ctx.fillRect(lx - 1.5, my - 2, 3, mapH + 4);
+  }
+
+  const px = mx + progress * mapW;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(px, my + mapH/2, 3.5, 0, 7);
+  ctx.fill();
+
+  const gx = mx + (world.goal / world.length) * mapW;
+  const goalActive = world.lights.every(o => o.got);
+  ctx.fillStyle = goalActive ? '#ffe0a1' : '#7a7a8a';
+  ctx.fillRect(gx - 2, my - 3, 4, mapH + 6);
+
+  for(const e of world.enemies){
+    if(!e.alive) continue;
+    const ex = mx + (e.x / world.length) * mapW;
+    ctx.fillStyle = '#ff5577';
+    ctx.fillRect(ex - 1, my + 1, 2, 2);
+  }
+
+  ctx.restore();
+}
+
+function render(){
+  ctx.save();
+  if(shake){
+    ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+  }
+  background();
+  weather();
+  drawWorld();
+  drawEffects();
+  playerDraw();
+  ctx.restore();
+
+  drawVignette();
+  drawMinimap();
+}
+
+function loop(ts){
+  if(state !== 'playing') return;
+
+  const dt = Math.min(0.032, Math.max(0, (ts - last) / 1000));
+  last = ts;
+
+  updateInput();
+  updateWorld(dt);
+  render();
+
+  if(state === 'playing') raf = requestAnimationFrame(loop);
+}
+
+// ============================================================
+// OVERLAY
+// ============================================================
+function hideOverlay(){ $('overlay').classList.add('hidden'); }
+
+function screen(title, body, ok, fn, extra, extraFn, extra2, extra2Fn){
+  $('overlay').classList.remove('hidden');
+  $('panel').innerHTML = `
+    <div class="eyebrow">✦ افسانه یلدا ✦</div>
+    <div class="hero">🌙</div>
+    <h2>${title}</h2>
+    <p class="desc">${body}</p>
+    <div class="actions">
+      <button class="primary" id="ok">${ok}</button>
+      ${extra ? '<button class="secondary" id="extra">' + extra + '</button>' : ''}
+      ${extra2 ? '<button class="secondary" id="extra2">' + extra2 + '</button>' : ''}
+    </div>`;
+  $('ok').onclick = fn;
+  if(extra) $('extra').onclick = extraFn;
+  if(extra2) $('extra2').onclick = extra2Fn;
+}
+
+function rawPanel(innerHtml){
+  $('overlay').classList.remove('hidden');
+  $('panel').innerHTML = `<div class="eyebrow">✦ افسانه یلدا ✦</div>${innerHtml}`;
+}
+
+// ============================================================
+// MENU
+// ============================================================
+function menu(){
+  cancelAnimationFrame(raf);
+  cancelAnimationFrame(idleRaf);
+  state = 'menu';
+  $('hud').classList.remove('active');
+  $('comboBadge').classList.add('hidden');
+  $('dialogueOverlay').classList.add('hidden');
+  $('houseScene').classList.add('hidden');
+
+  const hasProgress = Save.data.unlockedLevels > 1 || Object.keys(Save.data.completedLevels).length > 0;
+
+  rawPanel(`
+    <div class="hero">🌙</div>
+    <h1>افسانه یلدا</h1>
+    <p class="desc">
+      آرشیا باید برای شب یلدا از مغازه‌های محله خرید کند،
+      از روی پل و تپه بگذرد، و در نهایت به خانه‌ی مادربزرگ برسد.
+    </p>
+    <div class="tiles">
+      <div class="tile"><i>📖</i><b>داستان</b><small>روایت شب یلدا</small></div>
+      <div class="tile"><i>🛒</i><b>۶ مغازه</b><small>خرید برای یلدا</small></div>
+      <div class="tile"><i>🗺️</i><b>۱۰ سرزمین</b><small>مسیر خانه</small></div>
+      <div class="tile"><i>🏠</i><b>پایان</b><small>خانه‌ی مادربزرگ</small></div>
+    </div>
+    <div class="actions">
+      ${hasProgress ? '<button class="primary" id="continue">ادامه سفر</button>' : '<button class="primary" id="start">شروع داستان</button>'}
+      ${hasProgress ? '<button class="secondary" id="start">شروع از اول</button>' : ''}
+      <button class="secondary" id="maps">سرزمین‌ها</button>
+      <button class="secondary" id="achievements">دستاوردها</button>
+      <button class="secondary" id="stats">آمار</button>
+      <button class="secondary" id="help">راهنما</button>
+      <button class="secondary" id="settings">تنظیمات</button>
+    </div>
+    <div class="footnote">
+      ${gamepadConnected ? '🎮 دسته متصل است' : '🎮 دسته بازی پشتیبانی می‌شود'}
+      <br>کلیدها: A/D یا ← → حرکت · Space پرش · Shift جهش · P/Esc توقف
+    </div>`);
+
+  if(hasProgress) $('continue').onclick = continueGame;
+  $('start').onclick = startGame;
+  $('maps').onclick = levelSelect;
+  $('achievements').onclick = achievementsScreen;
+  $('stats').onclick = statsScreen;
+  $('help').onclick = helpMenu;
+  $('settings').onclick = settingsMenu;
+
+  idle();
+}
+
+// ============================================================
+// LEVEL SELECT
+// ============================================================
+function levelSelect(){
+  const cards = maps.map((m, i) => {
+    const unlocked = i < Save.data.unlockedLevels;
+    const complete = Save.data.completedLevels[i];
+    const best = Save.data.bestScores[i] || 0;
+    const bestTime = Save.data.bestTimes[i];
+    const stars = Save.data.starRatings[i] || 0;
+    const disabled = unlocked ? '' : 'disabled';
+
+    let sub;
+    if(complete) sub = '🏆 ' + fa(best) + ' · ⏱ ' + fmtTime(bestTime);
+    else if(unlocked) sub = 'آماده سفر';
+    else sub = '🔒 قفل';
+
+    const starRow = complete ? '<div class="lc-stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>' : '';
+
+    return `
+      <button class="levelcard ${unlocked ? '' : 'locked'} ${complete ? 'complete' : ''}" data-lvl="${i}" ${disabled}>
+        <div class="lc-icon">${m.icon}</div>
+        <div class="lc-title">${fa(i + 1)}. ${m.name}</div>
+        ${starRow}
+        <div class="lc-sub">${sub}</div>
+      </button>`;
+  }).join('');
+
+  rawPanel(`
+    <div class="hero">🗺️</div>
+    <h2>سرزمین‌های سفر</h2>
+    <p class="desc">مسیر آرشیا از محله تا خانه‌ی مادربزرگ.</p>
+    <div class="levelgrid">${cards}</div>
+    <div class="actions">
+      <button class="secondary" id="back">بازگشت</button>
+    </div>`);
+
+  $('back').onclick = menu;
+
+  document.querySelectorAll('.levelcard').forEach(card => {
+    if(card.disabled) return;
+    card.onclick = () => {
+      const lvl = parseInt(card.dataset.lvl);
+      startLevel(lvl);
+    };
+  });
+}
+
+// ============================================================
+// ACHIEVEMENTS
+// ============================================================
+function achievementsScreen(){
+  const unlockedCount = Object.keys(Save.data.achievements).length;
+  const list = ACHIEVEMENTS.map(a => {
+    const unlocked = !!Save.data.achievements[a.id];
+    return `
+      <div class="ach ${unlocked ? 'unlocked' : 'locked'}">
+        <span class="ach-icon">${unlocked ? a.icon : '🔒'}</span>
+        <div class="ach-info">
+          <b>${a.name}</b>
+          <small>${a.desc}</small>
+        </div>
+      </div>`;
+  }).join('');
+
+  rawPanel(`
+    <div class="hero">🏅</div>
+    <h2>دستاوردها</h2>
+    <div class="ach-count">${fa(unlockedCount)} از ${fa(ACHIEVEMENTS.length)} باز شده</div>
+    <div class="ach-list">${list}</div>
+    <div class="actions">
+      <button class="secondary" id="back">بازگشت</button>
+    </div>`);
+
+  $('back').onclick = menu;
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function statsScreen(){
+  const completed = Object.keys(Save.data.completedLevels).length;
+  const totalScore = Object.values(Save.data.bestScores).reduce((a, b) => a + b, 0);
+  const totalTime = Object.values(Save.data.bestTimes).reduce((a, b) => a + b, 0);
+  const achCount = Object.keys(Save.data.achievements).length;
+  const unlocked = Save.data.unlockedLevels - 1;
+  const starCount = Object.values(Save.data.starRatings).reduce((a, b) => a + b, 0);
+  const itemsCount = Object.keys(Save.data.itemsCollected).filter(id => Save.data.itemsCollected[id]).length;
+
+  rawPanel(`
+    <div class="hero">📊</div>
+    <h2>آمار ماجراجویی</h2>
+    <div style="margin-top:16px">
+      <div class="stat-row"><span>سرزمین‌های باز شده</span><b>${fa(unlocked)} از ${fa(maps.length)}</b></div>
+      <div class="stat-row"><span>سرزمین‌های کامل شده</span><b>${fa(completed)} از ${fa(maps.length)}</b></div>
+      <div class="stat-row"><span>ستاره‌ها</span><b>${fa(starCount)} از ${fa(maps.length * 3)}</b></div>
+      <div class="stat-row"><span>آیتم‌های یلدا</span><b>${fa(itemsCount)} از ${fa(Object.keys(ITEMS).length)}</b></div>
+      <div class="stat-row"><span>مجموع بهترین امتیازها</span><b>${fa(totalScore)}</b></div>
+      <div class="stat-row"><span>مجموع بهترین زمان‌ها</span><b>${fmtTime(totalTime)}</b></div>
+      <div class="stat-row"><span>دستاوردها</span><b>${fa(achCount)} از ${fa(ACHIEVEMENTS.length)}</b></div>
+    </div>
+    <div class="actions">
+      <button class="secondary" id="back">بازگشت</button>
+    </div>`);
+
+  $('back').onclick = menu;
+}
+
+// ============================================================
+// HELP
+// ============================================================
+function helpMenu(){
+  screen(
+    'راهنمای بازی',
+    '<b>داستان:</b> آرشیا باید برای شب یلدا از ۶ مغازه خرید کند و به خانه‌ی مادربزرگ برسد.<br><br>' +
+    '<b>حرکت:</b> A/D یا ← → · <b>پرش:</b> Space<br>' +
+    '<b>پرش دوم:</b> در هوا دوباره Space<br>' +
+    '<b>گِلاید:</b> در حال سقوط، Space را نگه دار<br>' +
+    '<b>جهش:</b> Shift یا ✦<br><br>' +
+    '<b>👾 دشمنان:</b> از بالا بپر رویشان تا نابود شوند.<br>' +
+    '<b>🎁 پاورآپ‌ها:</b> 🛡️ سپر · 🧲 آهن‌ربا · ✨ امتیاز ×۲<br>' +
+    '<b>⭐ ستاره‌ها:</b> ۱ اتمام · ۲ همه چراغ‌ها + خاطرات · ۳ بی‌آسیب زیر زمان هدف<br>' +
+    '<b>🛒 مغازه‌ها:</b> با ۱۰ چراغ، مغازه باز می‌شود. آیتم را بگیر و برو سرزمین بعدی.',
+    'متوجه شدم', menu
+  );
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function settingsMenu(){
+  const s = Save.data.settings;
+  const diff = s.difficulty || 'normal';
+
+  rawPanel(`
+    <div class="hero">⚙️</div>
+    <h2>تنظیمات</h2>
+    <div style="margin-top:16px;text-align:right">
+      <div class="rowline">
+        <span>صدای بازی</span>
+        <button class="switch ${s.sound ? 'on' : ''}" id="sound">${s.sound ? 'روشن' : 'خاموش'}</button>
+      </div>
+      <div class="rowline">
+        <span>حجم صدا</span>
+        <input type="range" class="slider" id="volume" min="0" max="100" value="${Math.round(s.volume * 100)}">
+      </div>
+      <div class="rowline">
+        <span>سطح سختی</span>
+        <div class="diff-picker" id="diffPicker">
+          <button data-diff="easy" class="${diff === 'easy' ? 'active' : ''}">آسان</button>
+          <button data-diff="normal" class="${diff === 'normal' ? 'active' : ''}">عادی</button>
+          <button data-diff="hard" class="${diff === 'hard' ? 'active' : ''}">سخت</button>
+        </div>
+      </div>
+      <div class="rowline">
+        <span>کیفیت گرافیک</span>
+        <button class="switch ${s.quality === 'high' ? 'on' : ''}" id="quality">${s.quality === 'high' ? 'بالا' : 'پایین'}</button>
+      </div>
+      <div class="rowline">
+        <span>مینی‌مپ</span>
+        <button class="switch ${s.showMinimap ? 'on' : ''}" id="minimap">${s.showMinimap ? 'روشن' : 'خاموش'}</button>
+      </div>
+      <div class="rowline">
+        <span>ویبره</span>
+        <button class="switch ${s.vibration ? 'on' : ''}" id="vibration">${s.vibration ? 'روشن' : 'خاموش'}</button>
+      </div>
+      <div class="rowline">
+        <span>آموزش تعاملی</span>
+        <button class="switch ${s.tutorial ? 'on' : ''}" id="tutorial">${s.tutorial ? 'روشن' : 'خاموش'}</button>
+      </div>
+      <div class="rowline">
+        <span>تمام صفحه</span>
+        <button class="switch" id="full">${document.fullscreenElement ? 'خروج' : 'فعال‌سازی'}</button>
+      </div>
+      <div class="rowline">
+        <span>ریست پیشرفت</span>
+        <button class="switch" id="reset">پاک‌سازی</button>
+      </div>
+    </div>
+    <div class="footnote">تنظیمات در همین مرورگر ذخیره می‌شود.</div>
+    <div class="actions">
+      <button class="secondary" id="back">بازگشت</button>
+    </div>`);
+
+  $('back').onclick = menu;
+  $('sound').onclick = () => { s.sound = !s.sound; Save.save(); settingsMenu(); };
+  $('quality').onclick = () => { s.quality = s.quality === 'high' ? 'low' : 'high'; Save.save(); settingsMenu(); };
+  $('vibration').onclick = () => { s.vibration = !s.vibration; Save.save(); settingsMenu(); };
+  $('minimap').onclick = () => { s.showMinimap = !s.showMinimap; Save.save(); settingsMenu(); };
+  $('tutorial').onclick = () => { s.tutorial = !s.tutorial; Save.save(); settingsMenu(); };
+
+  $('volume').oninput = (e) => {
+    s.volume = parseInt(e.target.value) / 100;
+    Save.save();
+  };
+
+  document.querySelectorAll('#diffPicker button').forEach(btn => {
+    btn.onclick = () => {
+      s.difficulty = btn.dataset.diff;
+      Save.save();
+      settingsMenu();
+    };
+  });
+
+  $('full').onclick = async () => {
+    try {
+      if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+      settingsMenu();
+    } catch(e){
+      toast('تمام‌صفحه در این مرورگر در دسترس نیست');
+    }
+  };
+
+  $('reset').onclick = () => {
+    screen(
+      'ریست پیشرفت',
+      'همه پیشرفت‌ها، دستاوردها، ستاره‌ها، آیتم‌ها و رکوردها پاک می‌شوند. مطمئنی؟',
+      'بله، پاک کن',
+      () => {
+        Save.data = Save.defaults();
+        Save.save();
+        updateItemsBar();
+        menu();
+      },
+      'انصراف',
+      settingsMenu
+    );
+  };
+}
+
+// ============================================================
+// PAUSE
+// ============================================================
+function pause(){
+  if(state !== 'playing') return;
+  state = 'paused';
+  keys.left = keys.right = keys.jump = keys.dash = false;
+  kbd.left = kbd.right = kbd.jump = kbd.dash = false;
+  pad.left = pad.right = pad.jump = pad.dash = false;
+  resetCombo();
+
+  screen(
+    'بازی متوقف شد',
+    'استراحت کن؛ چراغ‌ها منتظر بازگشت تو هستند.',
+    'ادامه بازی',
+    () => { hideOverlay(); state = 'playing'; runAgain(); },
+    'شروع مجدد این سرزمین',
+    () => startLevel(level),
+    'منوی اصلی',
+    menu
+  );
+}
+
+$('pauseBtn').onclick = pause;
+
+$('mapBtn').onclick = () => {
+  if(state !== 'playing') return;
+  state = 'paused';
+  keys.left = keys.right = keys.jump = keys.dash = false;
+  kbd.left = kbd.right = kbd.jump = kbd.dash = false;
+  pad.left = pad.right = pad.jump = pad.dash = false;
+  resetCombo();
+
+  screen(
+    'نقشه فعلی',
+    maps[level].name + ' — ' + maps[level].desc +
+    '<br>چراغ‌های پیدا شده: ' + fa(world.lights.filter(o => o.got).length) + ' از ۱۰' +
+    '<br>⏱ زمان: ' + fmtTime(levelTime) +
+    '<br>👾 کشته‌ها: ' + fa(killsThisLevel),
+    'ادامه',
+    () => { hideOverlay(); state = 'playing'; runAgain(); }
+  );
+};
+
+// ============================================================
+// KEYBOARD
+// ============================================================
+addEventListener('keydown', e => {
+  // Dialogue controls
+  if(dlgActive){
+    if(e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight'){
+      e.preventDefault();
+      advanceDialogue();
+    }
+    return;
+  }
+
+  if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code)) e.preventDefault();
+  if(e.code === 'ArrowLeft' || e.code === 'KeyA') kbd.left = true;
+  if(e.code === 'ArrowRight' || e.code === 'KeyD') kbd.right = true;
+  if(['Space','ArrowUp','KeyW'].includes(e.code)) kbd.jump = true;
+  if(e.code === 'ShiftLeft' || e.code === 'ShiftRight') kbd.dash = true;
+  if(e.code === 'Escape' || e.code === 'KeyP') pause();
+});
+
+addEventListener('keyup', e => {
+  if(e.code === 'ArrowLeft' || e.code === 'KeyA') kbd.left = false;
+  if(e.code === 'ArrowRight' || e.code === 'KeyD') kbd.right = false;
+  if(['Space','ArrowUp','KeyW'].includes(e.code)) kbd.jump = false;
+  if(e.code === 'ShiftLeft' || e.code === 'ShiftRight') kbd.dash = false;
+});
+
+// ============================================================
+// TOUCH
+// ============================================================
+function bindTouch(id, k){
+  const el = $(id);
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    pad[k] = true;
+    try { el.setPointerCapture(e.pointerId); } catch(_){}
+  });
+  const up = e => { e.preventDefault(); pad[k] = false; };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('lostpointercapture', up);
+}
+bindTouch('left', 'left');
+bindTouch('right', 'right');
+bindTouch('jump', 'jump');
+bindTouch('dash', 'dash');
+
+// ============================================================
+// GAMEPAD
+// ============================================================
+addEventListener('gamepadconnected', () => {
+  gamepadConnected = true;
+  toast('🎮 دسته بازی متصل شد', 2.5);
+});
+addEventListener('gamepaddisconnected', () => {
+  gamepadConnected = false;
+  pad.left = pad.right = pad.jump = pad.dash = false;
+});
+
+// ============================================================
+// IDLE BACKGROUND
+// ============================================================
+function idle(){
+  cancelAnimationFrame(idleRaf);
+  if(state !== 'menu') return;
+
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#111a32');
+  g.addColorStop(1, '#4b3650');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  const t = performance.now() * 0.001;
+  for(let i = 0; i < 75; i++){
+    ctx.globalAlpha = 0.2 + 0.25 * Math.sin(i + t);
+    ctx.fillStyle = '#fff0d0';
+    ctx.fillRect(i * 137 % W, i * 83 % H, 1.5, 1.5);
+  }
+  ctx.globalAlpha = 1;
+  idleRaf = requestAnimationFrame(idle);
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+menu();
+
+})();
+</script>
+</body>
+</html>
